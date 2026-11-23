@@ -18,7 +18,7 @@ class Model(nn.Module):
         self.conv_out = nn.Conv2d(nb_channels, image_channels, kernel_size=3, padding=1)
     
     def forward(self, noisy_input: torch.Tensor, c_noise: torch.Tensor) -> torch.Tensor:
-        cond = self.noise_emb(c_noise) # TODO: not used yet
+        cond = self.noise_emb(c_noise) # Fait (juste pas dans la baseline)
         x = self.conv_in(noisy_input)
         for block in self.blocks:
             x = block(x)

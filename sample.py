@@ -1,18 +1,18 @@
 """Génère des images avec le modèle EDM entraîné et sauvegarde le débruitage."""
 
 from torchvision.utils import make_grid, save_image
+import matplotlib
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import argparse
 from pathlib import Path
+import json
 
 import torch
-from PIL import Image
 from torchvision.utils import make_grid
 
 from edm import edm_coefficients
 from model import Model
-from pathlib import Path
-import matplotlib
 
 
 # -----------------------------------------------------------------------------
@@ -21,15 +21,20 @@ import matplotlib
 
 
 def load_model(checkpoint_path, device):
-    checkpoint = torch.load(
-        checkpoint_path,
-        map_location=device,
-        weights_only=True,
-    )
-
+    checkpoint = torch.load( checkpoint_path,map_location=device,weights_only=True,
+)
+    architecture = checkpoint.get("architecture","baseline")
+    if architecture == "baseline":
+        model_cls = Model
+    elif architecture == "conditioned":
+        from model_cond import CondModel
+        model_cls = CondModel
+    else:
+        raise ValueError(f"Architecture inconnue dans le checkpoint : {architecture}")
+    
     # Recréer le réseau avec la configuration sauvegardée
     # Model(...) recup la structure du reseau
-    model = Model(**checkpoint["model_config"]).to(device)
+    model = model_cls(**checkpoint["model_config"]).to(device)
     # charge les poids appris
     model.load_state_dict(checkpoint["model_state_dict"])
     model.eval()
@@ -104,18 +109,20 @@ def build_sigma_schedule(steps, rho=7, sigma_min=2e-3, sigma_max=80):
 
 @torch.no_grad()
 def sample(model, sigma_data, image_size, image_channels, device,
-           n_images=8, steps=50):
+           n_images=8, steps=50, seed=42, rho=7., sigma_min=2e-3, sigma_max=80):
     """Repris de instructions.ipynb 
     Renvoie les images finales, les états intermédiaires et leurs titres"""
-    torch.manual_seed(42)
+
+    if n_images < 1:
+        raise ValueError("n_images doit être >=1")
 
     # Construit une sequence de bruit decroissant (80 -> 0.002)
-    sigmas = build_sigma_schedule(steps=steps, rho=7).to(device)
-
+    sigmas = build_sigma_schedule(steps, rho, sigma_min, sigma_max).to(device)
+    rng = torch.Generator(device=device).manual_seed(seed)
     # 8 images de bruit pure
     # n_images permet aussi de choisir un autre nombre d'images au lancement.
     x = torch.randn(
-        n_images, image_channels, image_size, image_size, device=device,
+        n_images, image_channels, image_size, image_size, device=device, generator=rng,
     ) * sigmas[0]
 
     # Sauvegarder le bruit initial
@@ -197,28 +204,62 @@ def main():
     # Trouver le dossier contenant sample.py pour y chercher les fichiers par défaut
     project_dir = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--checkpoint", type=Path,
-                        default=project_dir / "results" / "baseline.pt")
+    # parser.add_argument("--checkpoint", type=Path, default=project_dir / "results" / "baseline.pt")
+    #pour conserver une baseline:
+    parser.add_argument("--checkpoint", type=Path,required=True)
     parser.add_argument("--output-dir", type=Path,
                         default=project_dir / "results" / "sampling")
     parser.add_argument("--steps", type=int, default=50)
     parser.add_argument("--n-images", type=int, default=8)
-
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--rho", type=float, default=7.)
+    parser.add_argument("--sigma-min", type=float, default=0.002)
+    parser.add_argument("--sigma-max", type=float, default=80.)
+    parser.add_argument("--device", choices=("auto", "cpu", "cuda"),default="auto")
     args = parser.parse_args()
+
     if args.steps < 2 or args.n_images < 1:
         parser.error("--steps doit être au moins 2 et --n-images au moins 1.")
 
-    # Même périphérique que dans le notebook.
-    device = torch.device("cpu")
+    # (ancien :) Même périphérique que dans le notebook.
+    # device = torch.device("cpu")
+    # pour utiliser vraiment device
+    if args.device == "auto":
+        device = torch.device(
+            "cuda" if torch.cuda.is_available() else "cpu"
+        )
+    elif args.device == "cuda":
+        if not torch.cuda.is_available():
+            parser.error("CUDA demandé, mais indisponible.")
+        device = torch.device("cuda")
+    else:
+        device = torch.device("cpu")
+
     model, sigma_data, image_size, image_channels = load_model(
         args.checkpoint, device,
     )
     generated_images, snapshots, snapshot_titles = sample(
         model, sigma_data, image_size, image_channels, device,
-        n_images=args.n_images, steps=args.steps,
+        n_images=args.n_images, steps=args.steps, seed=args.seed, rho=args.rho,
+        sigma_min=args.sigma_min, sigma_max=args.sigma_max,
     )
     save_results(generated_images, snapshots, snapshot_titles, args.output_dir)
 
+    #pour le test d'intégration
+    sampling_config = {
+    "checkpoint": str(args.checkpoint.resolve()),
+    "device": str(device),
+    "seed": args.seed,
+    "steps": args.steps,
+    "n_images": args.n_images,
+    "rho": args.rho,
+    "sigma_min": args.sigma_min,
+    "sigma_max": args.sigma_max,}
+
+    (args.output_dir / "sampling_config.json").write_text(
+        json.dumps(sampling_config, indent=2, ensure_ascii=False),
+        encoding="utf-8",
+    )
 
 if __name__ == "__main__":
     main()

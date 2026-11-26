@@ -24,7 +24,8 @@ class Model(nn.Module):
             x = block(x)
         return self.conv_out(x)
 
-
+# transformation de s=... en e(s) in R^D (comme positional embeddings des Transformers) ; D = cond_channels
+# ici, embedding de Fourier à fréquences aléatoires (random Fourier features) (dépendance non linéaire du bruit)
 class NoiseEmbedding(nn.Module):
     def __init__(self, cond_channels: int) -> None:
         super().__init__()

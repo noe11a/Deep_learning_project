@@ -5,6 +5,7 @@ import argparse
 import csv
 import json
 import math
+import time
 from pathlib import Path
 
 import torch
@@ -69,6 +70,10 @@ def validate(model, loader, sigma_data, device, seed=1234):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--architecture", choices=("baseline","conditioned"), default="baseline")
+    parser.add_argument("--conditioning", choices=("affine", "additive"), default=None,
+                        help="Avec --architecture conditioned (affine par défaut).")
+    parser.add_argument("--split-seed", type=int, default=42)
+    parser.add_argument("--zero-init", action="store_true", help="Initialiser conv2 et conv_out à zéro.")
     parser.add_argument("--epochs", type=int, default=5)
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--learning-rate", type=float, default=1e-3)
@@ -87,10 +92,16 @@ def main():
         parser.error("--epochs et --batch-size doivent être positifs.")
     if not math.isfinite(args.learning_rate) or args.learning_rate <= 0:
         parser.error("--learning-rate doit être un nombre fini et positif.")
+    if args.nb_channels < 1 or args.num_blocks < 1 or args.cond_channels < 2 or args.cond_channels % 2:
+        parser.error("Canaux/blocs positifs ; --cond-channels doit être pair et >= 2.")
+    if args.architecture == "baseline" and args.conditioning is not None:
+        parser.error("--conditioning s'utilise avec --architecture conditioned.")
+    conditioning = (args.conditioning or "affine") if args.architecture == "conditioned" else None
+    variant = conditioning or "baseline"
 
     output_dir = args.output_dir or (
         Path("results")
-        / f"{args.architecture}_seed{args.seed}_ep{args.epochs}"
+        / f"{variant}_seed{args.seed}_ep{args.epochs}"
     )
     if output_dir.exists() and any(output_dir.iterdir()):
         parser.error(
@@ -99,13 +110,18 @@ def main():
         )
     output_dir.mkdir(parents=True, exist_ok=True)
         
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    if args.device == "cuda" and not torch.cuda.is_available():
+        parser.error("CUDA demandé, mais indisponible.")
+    device = torch.device("cuda" if args.device == "auto" and torch.cuda.is_available()
+                          else "cpu" if args.device == "auto" else args.device)
     print(f"Appareil utilisé : {device}")
     loaders, info = load_dataset_and_make_dataloaders(
         dataset_name="FashionMNIST",
         root_dir=args.data_dir,
         batch_size=args.batch_size,
         pin_memory=device.type == "cuda",
+        split_seed=args.split_seed,
+        shuffle_seed=args.seed,
     )
     sigma_data = float(info.sigma_data)
     model_config = {
@@ -115,14 +131,27 @@ def main():
         "cond_channels": args.cond_channels,
     }
     model_cls = Model if args.architecture == "baseline" else CondModel
+    if conditioning is not None:
+        model_config["conditioning"] = conditioning
     model = model_cls(**model_config).to(device)
+    if args.zero_init:
+        for layer in [model.conv_out] + [block.conv2 for block in model.blocks]:
+            torch.nn.init.zeros_(layer.weight)
+            torch.nn.init.zeros_(layer.bias)
     optimizer = torch.optim.Adam(model.parameters(), lr=args.learning_rate)
+    # Même suite de bruits d'entraînement indépendamment du nombre de paramètres.
+    torch.manual_seed(args.seed + 1000)
 
     if device.type == "cuda":
-        torch.cuda.manual_seed_all(args.seed + 100)
+        torch.cuda.manual_seed_all(args.seed + 1000)
 
     config = {
         "architecture": args.architecture,
+        "variant": variant,
+        "split_seed": args.split_seed,
+        "zero_init": args.zero_init,
+        "num_parameters": sum(p.numel() for p in model.parameters()),
+        "torch_version": str(torch.__version__),
         "model_config": model_config,
         "sigma_data": sigma_data,
         "image_size": info.image_size,
@@ -140,13 +169,18 @@ def main():
     )
 
 
+    best_loss = float("inf")
+    start = time.perf_counter()
     with (output_dir / "loss.csv").open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
-        writer.writerow(["epoch", "train_loss", "valid_loss"])
+        writer.writerow(["epoch", "train_loss", "valid_loss", "epoch_seconds"])
         for epoch in range(1, args.epochs + 1):
+            epoch_start = time.perf_counter()
             tr = train_epoch(model, loaders.train, optimizer, sigma_data, device)
             va = validate(model, loaders.valid, sigma_data, device, seed=args.seed + 200)
-            writer.writerow([epoch, tr, va])
+            if not math.isfinite(va):
+                raise RuntimeError("La loss de validation n'est pas finie.")
+            writer.writerow([epoch, tr, va, time.perf_counter() - epoch_start])
             f.flush()
             checkpoint = {
                 "architecture": args.architecture,
@@ -156,10 +190,25 @@ def main():
                 "image_size": int(info.image_size),
                 "epoch": epoch,
                 "seed": args.seed,
+                "config": config,
+                "valid_loss": va,
             }
             torch.save(checkpoint, output_dir / f"epoch_{epoch:03d}.pt")
-            print(f"[{args.architecture}] epoch {epoch}/{args.epochs} "
+            torch.save(checkpoint, output_dir / "last.pt")
+            if va < best_loss:
+                best_loss = va
+                best_epoch = epoch
+                torch.save(checkpoint, output_dir / "best.pt")
+                # Référence propre à cette expérience, sans toucher results/baseline.pt existant.
+                torch.save(checkpoint, output_dir / f"{variant}.pt")
+            print(f"[{variant}] epoch {epoch}/{args.epochs} "
                   f"train={tr:.5f} valid={va:.5f}")
+    (output_dir / "metrics.json").write_text(json.dumps({
+        "best_epoch": best_epoch, "best_valid_loss": best_loss,
+        "last_train_loss": tr, "last_valid_loss": va,
+        "training_seconds": time.perf_counter() - start,
+        "num_parameters": config["num_parameters"],
+    }, indent=2), encoding="utf-8")
     print(f"Résultats enregistrés dans : {output_dir}")
 
 if __name__ == "__main__":

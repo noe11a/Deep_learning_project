@@ -9,10 +9,10 @@ from pathlib import Path
 import json
 
 import torch
-from torchvision.utils import make_grid
 
 from edm import edm_coefficients
 from model import Model
+import math
 
 
 # -----------------------------------------------------------------------------
@@ -98,6 +98,10 @@ def denoise(model, x, sigma, sigma_data):
 
 def build_sigma_schedule(steps, rho=7, sigma_min=2e-3, sigma_max=80):
     """Fonction donnée dans instructions.ipynb"""
+    if steps < 2 or not all(math.isfinite(v) for v in (rho, sigma_min, sigma_max)):
+        raise ValueError("steps >= 2 et paramètres du schedule finis requis.")
+    if rho <= 0 or not 0 < sigma_min < sigma_max:
+        raise ValueError("Il faut rho > 0 et 0 < sigma_min < sigma_max.")
     min_inv_rho = sigma_min ** (1 / rho)
     max_inv_rho = sigma_max ** (1 / rho)
     sigmas = (max_inv_rho + torch.linspace(0, 1, steps)
@@ -201,14 +205,9 @@ def save_results(generated_images, snapshots, snapshot_titles, output_dir):
 
 def main():
 
-    # Trouver le dossier contenant sample.py pour y chercher les fichiers par défaut
-    project_dir = Path(__file__).resolve().parent
     parser = argparse.ArgumentParser(description=__doc__)
-    # parser.add_argument("--checkpoint", type=Path, default=project_dir / "results" / "baseline.pt")
-    #pour conserver une baseline:
     parser.add_argument("--checkpoint", type=Path,required=True)
-    parser.add_argument("--output-dir", type=Path,
-                        default=project_dir / "results" / "sampling")
+    parser.add_argument("--output-dir", type=Path, default=None)
     parser.add_argument("--steps", type=int, default=50)
     parser.add_argument("--n-images", type=int, default=8)
     parser.add_argument("--seed", type=int, default=42)
@@ -217,6 +216,14 @@ def main():
     parser.add_argument("--sigma-max", type=float, default=80.)
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"),default="auto")
     args = parser.parse_args()
+    args.output_dir = args.output_dir or (args.checkpoint.parent / "samples" /
+        f"{args.checkpoint.stem}_steps{args.steps}_seed{args.seed}")
+    if args.output_dir.exists() and any(args.output_dir.iterdir()):
+        parser.error(f"Dossier non vide : {args.output_dir}. Choisissez un autre --output-dir.")
+    try:
+        build_sigma_schedule(args.steps, args.rho, args.sigma_min, args.sigma_max)
+    except ValueError as error:
+        parser.error(str(error))
 
     if args.steps < 2 or args.n_images < 1:
         parser.error("--steps doit être au moins 2 et --n-images au moins 1.")
@@ -245,7 +252,7 @@ def main():
     )
     save_results(generated_images, snapshots, snapshot_titles, args.output_dir)
 
-    #pour le test d'intégration
+    # Conserver les paramètres exacts de cette génération.
     sampling_config = {
     "checkpoint": str(args.checkpoint.resolve()),
     "device": str(device),

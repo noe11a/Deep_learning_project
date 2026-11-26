@@ -28,11 +28,13 @@ def run_one(architecture: str, root: Path):
     info = DataInfo(1, 8, 10, data.std())
     root_train = root / architecture
     argv = [
-        'train.py', '--architecture', architecture, '--epochs', '2',
+        'train.py', '--architecture', 'baseline' if architecture == 'baseline' else 'conditioned', '--epochs', '2',
         '--batch-size', '2', '--nb-channels', '8', '--num-blocks', '1',
         '--cond-channels', '8', '--device', 'cpu', '--seed', '42',
         '--output-dir', str(root_train),
     ]
+    if architecture != 'baseline':
+        argv += ['--conditioning', architecture]
     with patch.object(sys, 'argv', argv), patch.object(
         train, 'load_dataset_and_make_dataloaders',
         return_value=(DataLoaders(loader_train, loader_valid), info),
@@ -43,7 +45,10 @@ def run_one(architecture: str, root: Path):
     checkpoint = root_train / 'epoch_002.pt'
     assert checkpoint.is_file()
     config = json.loads((root_train / 'config.json').read_text(encoding='utf-8'))
-    assert config['architecture'] == architecture
+    assert config['variant'] == architecture
+    assert (root_train / 'best.pt').is_file()
+    assert (root_train / 'last.pt').is_file()
+    assert (root_train / f'{architecture}.pt').is_file()
     with (root_train / 'loss.csv').open(newline='', encoding='utf-8') as file:
         rows = list(csv.DictReader(file))
     assert len(rows) == 2
@@ -67,6 +72,6 @@ def run_one(architecture: str, root: Path):
 if __name__ == '__main__':
     torch.set_num_threads(1)
     with TemporaryDirectory() as tmp:
-        for arch in ('baseline', 'conditioned'):
+        for arch in ('baseline', 'affine', 'additive'):
             run_one(arch, Path(tmp))
     print('Tests de bout en bout réussis (données artificielles).')

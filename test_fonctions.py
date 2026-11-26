@@ -25,8 +25,9 @@ def check(name, model_cls):
     assert loss.isfinite()
     loss.backward()
     assert any(p.grad is not None and torch.isfinite(p.grad).all() for p in model.parameters())
-    if name == "conditioned":
-        affine = model.blocks[0].norm1.affine
+    if name != "baseline":
+        affine = (model.blocks[0].norm1.proj if name == "additive"
+                  else model.blocks[0].norm1.affine)
         assert affine.weight.grad is not None
         assert affine.weight.grad.abs().sum() > 0, "Pas de gradient vers le conditionnement"
     model.eval()
@@ -41,7 +42,8 @@ def check(name, model_cls):
             "epoch": 1,
         }
         if name != "baseline":
-            checkpoint["architecture"] = name
+            checkpoint["architecture"] = "conditioned"
+            checkpoint["model_config"] = {**config, "conditioning": name}
         torch.save(checkpoint, ckpt)
         restored, s_data, im_size, channels = load_model(ckpt, torch.device("cpu"))
         imgs, snapshots, titles = sample(restored, s_data, im_size, channels,
@@ -68,11 +70,14 @@ def check(name, model_cls):
 
 
 if __name__ == "__main__":
+    torch.set_num_threads(1)
     schedule = build_sigma_schedule(50)
     assert len(schedule) == 50
     assert schedule[0] > schedule[-1] > 0
     assert torch.all(schedule[:-1] > schedule[1:])
-    for arch, klass in (("baseline", Model), ("conditioned", CondModel)):
+    from functools import partial
+    for arch, klass in (("baseline", Model), ("affine", CondModel),
+                        ("additive", partial(CondModel, conditioning="additive"))):
         check(arch, klass)
     print("Tous les tests techniques ont réussi.")
 

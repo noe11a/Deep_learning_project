@@ -1,0 +1,10 @@
+{
+  "checkpoint": "C:\\Users\\lucie\\Documents\\Informatique\\Master\\Année 2\\Deep Learning\\Project 1\\Deep_learning_project\\results\\reference\\additive\\best.pt",
+  "device": "cpu",
+  "seed": 42,
+  "steps": 50,
+  "n_images": 16,
+  "rho": 7.0,
+  "sigma_min": 0.002,
+  "sigma_max": 80.0
+}

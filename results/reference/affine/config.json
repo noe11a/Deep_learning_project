@@ -1,0 +1,25 @@
+{
+  "architecture": "conditioned",
+  "variant": "affine",
+  "split_seed": 42,
+  "zero_init": false,
+  "num_parameters": 68769,
+  "torch_version": "2.15.0+cpu",
+  "model_config": {
+    "image_channels": 1,
+    "nb_channels": 32,
+    "num_blocks": 3,
+    "cond_channels": 32,
+    "conditioning": "affine"
+  },
+  "sigma_data": 0.6646468998395588,
+  "image_size": 32,
+  "epochs": 5,
+  "batch_size": 32,
+  "learning_rate": 0.001,
+  "optimizer": "Adam",
+  "seed": 42,
+  "validation_seed": 242,
+  "dataset": "FashionMNIST",
+  "device": "cpu"
+}

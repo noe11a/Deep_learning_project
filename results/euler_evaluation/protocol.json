@@ -1,0 +1,37 @@
+{
+  "checkpoint": "/content/Deep_learning_project/results/affine64_lucie_euler_20261130_143040/training/best.pt",
+  "checkpoint_sha256": "e05275d5fe8f9f2a82e70ae18325f4bde4bd36681b427d25e339b1338de77dd7",
+  "checkpoint_epoch": 19,
+  "checkpoint_validation_loss": 0.164500208902359,
+  "model_config": {
+    "image_channels": 1,
+    "nb_channels": 64,
+    "num_blocks": 3,
+    "cond_channels": 32,
+    "conditioning": "affine"
+  },
+  "dataset": "FashionMNIST",
+  "split_seed": 42,
+  "n_images": 1000,
+  "batch_size": 64,
+  "seed": 1234,
+  "rho": 7,
+  "sigma_min": 0.002,
+  "sigma_max": 80,
+  "fid_features": 2048,
+  "fid_preprocessing": "padded32_uint8_rgb",
+  "device": "cuda",
+  "hardware": "Tesla T4",
+  "fid_device": "cuda",
+  "torch_version": "2.14.1+cu130",
+  "cpu_threads": 1,
+  "steps": [
+    10,
+    20,
+    50,
+    70,
+    100,
+    120
+  ],
+  "generation_time_scope": "Sampling of 1000 images, excluding warm-up and FID computation."
+}

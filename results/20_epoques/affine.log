@@ -1,0 +1,22 @@
+Appareil utilisé : cpu
+[affine] epoch 1/20 train=0.23834 valid=0.19535
+[affine] epoch 2/20 train=0.19412 valid=0.18655
+[affine] epoch 3/20 train=0.18658 valid=0.18561
+[affine] epoch 4/20 train=0.18342 valid=0.18097
+[affine] epoch 5/20 train=0.18078 valid=0.17785
+[affine] epoch 6/20 train=0.18030 valid=0.17763
+[affine] epoch 7/20 train=0.17837 valid=0.17648
+[affine] epoch 8/20 train=0.17842 valid=0.17819
+[affine] epoch 9/20 train=0.17663 valid=0.17846
+[affine] epoch 10/20 train=0.17532 valid=0.17465
+[affine] epoch 11/20 train=0.17459 valid=0.17474
+[affine] epoch 12/20 train=0.17477 valid=0.17548
+[affine] epoch 13/20 train=0.17464 valid=0.17530
+[affine] epoch 14/20 train=0.17501 valid=0.17853
+[affine] epoch 15/20 train=0.17322 valid=0.17261
+[affine] epoch 16/20 train=0.17326 valid=0.17166
+[affine] epoch 17/20 train=0.17362 valid=0.17349
+[affine] epoch 18/20 train=0.17285 valid=0.17276
+[affine] epoch 19/20 train=0.17244 valid=0.17036
+[affine] epoch 20/20 train=0.17175 valid=0.17455
+Résultats enregistrés dans : results/epochs20_seed42/affine

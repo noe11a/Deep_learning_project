@@ -1,0 +1,22 @@
+Appareil utilisé : cpu
+[additive] epoch 1/20 train=0.23952 valid=0.19911
+[additive] epoch 2/20 train=0.19713 valid=0.18860
+[additive] epoch 3/20 train=0.18905 valid=0.18635
+[additive] epoch 4/20 train=0.18567 valid=0.18264
+[additive] epoch 5/20 train=0.18299 valid=0.17993
+[additive] epoch 6/20 train=0.18242 valid=0.18131
+[additive] epoch 7/20 train=0.18057 valid=0.18194
+[additive] epoch 8/20 train=0.18090 valid=0.18244
+[additive] epoch 9/20 train=0.17891 valid=0.17712
+[additive] epoch 10/20 train=0.17763 valid=0.17616
+[additive] epoch 11/20 train=0.17699 valid=0.17626
+[additive] epoch 12/20 train=0.17708 valid=0.17769
+[additive] epoch 13/20 train=0.17707 valid=0.17848
+[additive] epoch 14/20 train=0.17747 valid=0.17681
+[additive] epoch 15/20 train=0.17562 valid=0.17581
+[additive] epoch 16/20 train=0.17571 valid=0.17426
+[additive] epoch 17/20 train=0.17605 valid=0.17541
+[additive] epoch 18/20 train=0.17524 valid=0.17653
+[additive] epoch 19/20 train=0.17475 valid=0.17296
+[additive] epoch 20/20 train=0.17413 valid=0.17349
+Résultats enregistrés dans : results/epochs20_seed42/additive

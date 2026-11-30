@@ -74,6 +74,10 @@ def main():
                         help="Avec --architecture conditioned (affine par défaut).")
     parser.add_argument("--split-seed", type=int, default=42)
     parser.add_argument("--zero-init", action="store_true", help="Initialiser conv2 et conv_out à zéro.")
+    parser.add_argument("--zero-init-input", action="store_true",
+                    help="Initialiser conv_in à zéro.")
+    parser.add_argument("--zero-init-output", action="store_true",
+                    help="Initialiser conv_out à zéro.")
     parser.add_argument("--epochs", type=int, default=5)
     parser.add_argument("--batch-size", type=int, default=32)
     parser.add_argument("--learning-rate", type=float, default=1e-3)
@@ -138,6 +142,16 @@ def main():
         for layer in [model.conv_out] + [block.conv2 for block in model.blocks]:
             torch.nn.init.zeros_(layer.weight)
             torch.nn.init.zeros_(layer.bias)
+    # Test de l'initialisation des convolutions à 0
+    if args.zero_init_input:
+        torch.nn.init.zeros_(model.conv_in.weight)
+        torch.nn.init.zeros_(model.conv_in.bias)
+
+    if args.zero_init_output:
+        torch.nn.init.zeros_(model.conv_out.weight)
+        torch.nn.init.zeros_(model.conv_out.bias)
+
+
     optimizer = torch.optim.Adam(model.parameters(), lr=args.learning_rate)
     # Même suite de bruits d'entraînement indépendamment du nombre de paramètres.
     torch.manual_seed(args.seed + 1000)
@@ -150,6 +164,8 @@ def main():
         "variant": variant,
         "split_seed": args.split_seed,
         "zero_init": args.zero_init,
+        "zero_init_input": args.zero_init_input,
+        "zero_init_output": args.zero_init_output,
         "num_parameters": sum(p.numel() for p in model.parameters()),
         "torch_version": str(torch.__version__),
         "model_config": model_config,

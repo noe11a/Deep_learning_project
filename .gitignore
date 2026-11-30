@@ -1,7 +1,23 @@
+# Datasets
+data/
 
-/data/
-/results/
+# Checkpoints PyTorch
+*.pt
+*.pth
+
+# Python
 __pycache__/
 *.pyc
 
+# Environnements virtuels
 .venv/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Archives
+*.zip
+
+# macOS
+.DS_Store

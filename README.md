@@ -184,3 +184,28 @@ Les poids Inception sont mis en cache dans `data/torch_hub/`.
 Les essais techniques locaux sont dans `results/verification_three_models/`
 (petits lots, sans valeur pour comparer la qualité) ; la génération de l'ancien
 checkpoint à 50 pas est dans `results/verification_existing_baseline/`.
+
+A faire :
+- Reproduction sur les 20 epochs :
+	- Entraînement sur 20 epochs
+	- Generation sur 20 epochs
+	- Evaluation des 3 modèles (evaluate.py)
+	- Comparaison entre les 3 modèles (compare.py)
+- Analyse : résultats différents sur 5 epochs et 20 epochs ou comparables ? Choix d'un modèle.
+
+Lucie : jeudi/vendredi
+- Modification du learning_rate 
+	- Essayer un learning_rate 10* plus petit et 10* plus grands, en conservant les mêmes autres paramètres, sur le meilleur modèle.
+- Analyser le meilleur learning_rate
+
+Noella : jeudi/vendredi
+- Avec le premier learning rate pas modifié : Initialiser la convolution in à 0
+	- Evaluer les modifications 
+- Avec le premier learning rate pas modifié : Initialiser la convolution out à 0
+	- Evaluer les modifications
+
+
+- Avec tous les paramètres de base, largeur de 64.
+
+- Avec les meilleurs paramètres - tester différentes étapes d'Euler sans réentrainer (25,50,75,100)
+	- Ici, éventuellement : si on choisit un nb d'étape spécifique, on peut tester avec un autre rho (type rho=3)

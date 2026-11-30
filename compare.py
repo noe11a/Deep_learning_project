@@ -61,6 +61,8 @@ def main():
                    "learning_rate", "seed", "split_seed", "zero_init")},
                **{key: config["model_config"][key] for key in
                    ("nb_channels", "num_blocks", "cond_channels")}, **metrics}
+        row["zero_init_input"] = config.get("zero_init_input", False)
+        row["zero_init_output"] = config.get("zero_init_output", False)
         # Ajouter les mesures de evaluate.py lorsqu'elles sont disponibles.
         # Le tableau et la grille doivent porter sur le même checkpoint best.pt.
         eval_path = run / args.evaluation_name / "metrics.json"
@@ -79,8 +81,9 @@ def main():
     # mais sont signalées afin d'identifier les paramètres qui ont changé.
     if evaluations and any(e["protocol"] != evaluations[0]["protocol"] for e in evaluations[1:]):
         parser.error("Protocoles différents : utilisez les mêmes paramètres d'évaluation.")
-    for key in ("split_seed", "batch_size", "epochs", "seed", "learning_rate", "zero_init"):
-        if any(c.get(key) != configs[0].get(key) for c in configs[1:]):
+    for key in ("split_seed", "batch_size", "epochs", "seed", "learning_rate", "zero_init","zero_init_input", "zero_init_output"):
+        default = False if key.startswith("zero_init") else None
+        if any(c.get(key) != configs[0].get(key, default) for c in configs[1:]):
             print(f"Attention : {key} varie. Comparaison non contrôlée sur ce paramètre.")
     for key in ("nb_channels", "num_blocks", "cond_channels"):
         if any(c["model_config"][key] != configs[0]["model_config"][key] for c in configs[1:]):

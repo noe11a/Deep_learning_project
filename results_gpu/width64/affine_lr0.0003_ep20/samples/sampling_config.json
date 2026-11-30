@@ -1,0 +1,10 @@
+{
+  "checkpoint": "/content/drive/MyDrive/DeepL_GPU/results_gpu/width64/affine_lr0.0003_ep20/best.pt",
+  "device": "cuda",
+  "seed": 42,
+  "steps": 50,
+  "n_images": 8,
+  "rho": 7.0,
+  "sigma_min": 0.002,
+  "sigma_max": 80.0
+}

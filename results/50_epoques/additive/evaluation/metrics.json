@@ -1,0 +1,64 @@
+{
+  "checkpoint": "results/50_epoques/additive/best.pt",
+  "epoch": 38,
+  "model_config": {
+    "image_channels": 1,
+    "nb_channels": 32,
+    "num_blocks": 3,
+    "cond_channels": 32,
+    "conditioning": "additive"
+  },
+  "sigma_data": 0.6646468998395588,
+  "protocol": {
+    "dataset": "FashionMNIST",
+    "split_seed": 42,
+    "n_images": 1000,
+    "batch_size": 64,
+    "seed": 1234,
+    "steps": 50,
+    "rho": 7.0,
+    "sigma_min": 0.002,
+    "sigma_max": 80.0,
+    "sigmas": [
+      0.05,
+      0.2,
+      0.5,
+      1.0,
+      5.0
+    ],
+    "fid_features": 2048,
+    "fid_preprocessing": "padded32_uint8_rgb"
+  },
+  "device": "cpu",
+  "torch_version": "2.11.0",
+  "edm_mse": 0.17154113006591798,
+  "denoising": [
+    {
+      "sigma": 0.05,
+      "mse": 0.0006269116319655183,
+      "psnr_db": 38.048536633432505
+    },
+    {
+      "sigma": 0.2,
+      "mse": 0.005194809668351375,
+      "psnr_db": 28.86490351176632
+    },
+    {
+      "sigma": 0.5,
+      "mse": 0.0183713111964123,
+      "psnr_db": 23.379198374693587
+    },
+    {
+      "sigma": 1.0,
+      "mse": 0.04415385320869483,
+      "psnr_db": 19.57091381845779
+    },
+    {
+      "sigma": 5.0,
+      "mse": 0.19584878148986298,
+      "psnr_db": 13.101391174807123
+    }
+  ],
+  "fid": 107.82405253187625,
+  "evaluation_seconds": 812.343386374996
+}

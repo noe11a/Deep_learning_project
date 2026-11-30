@@ -1,0 +1,13 @@
+{
+  "runs": [
+    "results/50_epoques/baseline",
+    "results/50_epoques/additive",
+    "results/50_epoques/affine"
+  ],
+  "checkpoint": "best.pt",
+  "steps": 50,
+  "seed": 42,
+  "n_images": 16,
+  "device": "cpu",
+  "evaluation_name": "evaluation"
+}

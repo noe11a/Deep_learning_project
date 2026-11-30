@@ -1,0 +1,20 @@
+{
+  "epoch": 50,
+  "fid": 133.76606325121338,
+  "evaluation_seconds": 63.44610642899988,
+  "protocol": {
+    "n_images": 1000,
+    "batch_size": 64,
+    "steps": 50,
+    "seed": 1234,
+    "split_seed": 42,
+    "rho": 7,
+    "sigma_min": 0.002,
+    "sigma_max": 80,
+    "fid_features": 2048,
+    "fid_preprocessing": "padded32_uint8_rgb",
+    "initial_noise_device": "cpu",
+    "evaluation_device": "cuda",
+    "torch_version": "2.14.1+cu130"
+  }
+}

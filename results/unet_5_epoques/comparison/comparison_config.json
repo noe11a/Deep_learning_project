@@ -1,0 +1,12 @@
+{
+  "runs": [
+    "results/unet_5_epoques/affine",
+    "results/unet_5_epoques/unet_affine"
+  ],
+  "checkpoint": "best.pt",
+  "steps": 50,
+  "seed": 42,
+  "n_images": 8,
+  "device": "cpu",
+  "evaluation_name": "evaluation"
+}

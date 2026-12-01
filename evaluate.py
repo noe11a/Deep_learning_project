@@ -50,7 +50,8 @@ def main():
     # 1. Lire les options : checkpoint, taille d'évaluation et paramètres Euler.
     # --sigmas concerne la reconstruction ; --sigma-min/max le sampling FID.
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--checkpoint", type=Path, required=True)
+    parser.add_argument("--checkpoint", type=Path, required=True,
+                        help="Checkpoint contenant le type de modèle et son conditionnement.")
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--n-images", type=int, default=1000)
@@ -101,8 +102,12 @@ def main():
     loader = DataLoader(Subset(valid, range(args.n_images)), batch_size=args.batch_size, shuffle=False)
     start = time.perf_counter()
     # 5. Décrire le protocole pour pouvoir vérifier/reproduire la comparaison.
+    architecture = checkpoint.get("architecture", "baseline")
+    model_config = checkpoint["model_config"]
     metrics = {"checkpoint": str(args.checkpoint.resolve()), "epoch": checkpoint.get("epoch"),
-               "model_config": checkpoint["model_config"], "sigma_data": sigma_data,
+               "architecture": architecture, "unet": model_config.get("unet", False),
+               "conditioning": model_config.get("conditioning", "affine") if architecture == "conditioned" else None,
+               "model_config": model_config, "sigma_data": sigma_data,
                "protocol": {"dataset": "FashionMNIST", "split_seed": split_seed,
                    "n_images": args.n_images, "batch_size": args.batch_size, "seed": args.seed,
                    "steps": args.steps, "rho": args.rho, "sigma_min": args.sigma_min,

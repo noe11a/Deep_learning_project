@@ -1,8 +1,10 @@
+from functools import partial
+
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from model import NoiseEmbedding
+from model import NoiseEmbedding, ResidualBlock
 # ajout du choix entre affine et additive ; commentaires ''' long (à supprimer quand bien compris)
 
 
@@ -94,8 +96,13 @@ class CondResidualBlock(nn.Module):
         return x + y
 
 
+class UnconditionedResidualBlock(ResidualBlock):
+    def forward(self, x: torch.Tensor, cond: torch.Tensor | None) -> torch.Tensor:
+        return super().forward(x)
+
+
 class CondModel(nn.Module):
-    """Même interface que model.Model ; c_noise est utilisé à chaque bloc."""
+    """Réseau résiduel, avec encodeur-décodeur U-Net et conditionnement optionnels."""
 # image_channels = nb de canaux de l'img d'entrée et de sortie (1) ; nb_channels = nb de canaux de représentation internes (64)
 # num_block = nb de blocks résiduels succesifs (4) ; cond_channels = dim du vecteur d'embedding du bruit (128)
 
@@ -105,11 +112,15 @@ class CondModel(nn.Module):
         nb_channels: int,
         num_blocks: int,
         cond_channels: int,
-        conditioning: str = "affine",
+        conditioning: str | None = "affine",
         unet: bool = False,
     ) -> None:
         super().__init__()
-        self.noise_emb = NoiseEmbedding(cond_channels)
+        self.noise_emb = NoiseEmbedding(cond_channels) if conditioning is not None else None
+        block = (
+            UnconditionedResidualBlock if conditioning is None
+            else partial(CondResidualBlock, cond_channels=cond_channels, conditioning=conditioning)
+        )
         # conv in : transforme l'img en une représentation intermédiaire + riche
         self.conv_in = nn.Conv2d(
             image_channels, nb_channels, kernel_size=3, padding=1)
@@ -117,7 +128,7 @@ class CondModel(nn.Module):
         self.unet = unet
         bottleneck_channels = 2 * nb_channels if unet else nb_channels
         self.blocks = nn.ModuleList([
-            CondResidualBlock(bottleneck_channels, cond_channels, conditioning)
+            block(bottleneck_channels)
             for _ in range(num_blocks)
         ])
 
@@ -125,9 +136,7 @@ class CondModel(nn.Module):
             # ENCODEUR : réduit la résolution 32x32 → 16x16 → 8x8
 
             # Bloc résiduel
-            self.encoder_full = CondResidualBlock(
-                nb_channels, cond_channels, conditioning
-            )  # [32, 32, 32]
+            self.encoder_full = block(nb_channels)  # [32, 32, 32]
 
             # Downsampling : 32 → 64 canaux, résolution 32x32 → 16x16 (stride=2)
             self.down_full = nn.Conv2d(
@@ -136,9 +145,7 @@ class CondModel(nn.Module):
             )  # [64, 16, 16]
 
             # Bloc résiduel
-            self.encoder_half = CondResidualBlock(
-                bottleneck_channels, cond_channels, conditioning
-            )
+            self.encoder_half = block(bottleneck_channels)
 
             # Downsampling : garde 64 canaux, résolution 16x16 → 8x8
             self.down_half = nn.Conv2d(
@@ -156,9 +163,7 @@ class CondModel(nn.Module):
             )  # [64, 16, 16]
 
             # Bloc résiduel
-            self.decoder_half = CondResidualBlock(
-                bottleneck_channels, cond_channels, conditioning
-            )
+            self.decoder_half = block(bottleneck_channels)
 
             # Fusion après concaténation : 64 + 32 → 32 canaux
             self.merge_full = nn.Conv2d(
@@ -167,9 +172,7 @@ class CondModel(nn.Module):
             )  # [32, 32, 32]
 
             # Bloc résiduel après la fusion à 32x32
-            self.decoder_full = CondResidualBlock(
-                nb_channels, cond_channels, conditioning
-            )
+            self.decoder_full = block(nb_channels)
 
         # Dernière convolution  (sortie de F_theta)
         self.conv_out = nn.Conv2d(
@@ -179,7 +182,7 @@ class CondModel(nn.Module):
 
     def forward(self, noisy_input: torch.Tensor, c_noise: torch.Tensor) -> torch.Tensor:
         # Encode le niveau de bruit pour conditionner les blocs résiduels
-        cond = self.noise_emb(c_noise)
+        cond = self.noise_emb(c_noise) if self.noise_emb is not None else None
 
         # Première convolution : 1 → 32 canaux
         x = self.conv_in(noisy_input)

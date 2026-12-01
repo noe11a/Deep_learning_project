@@ -12,8 +12,8 @@ import torch
 
 from data import load_dataset_and_make_dataloaders
 from loss import edm_loss
-from model import Model
-from model_cond import CondModel
+from model import Model, ResidualBlock
+from model_cond import CondModel, CondResidualBlock
 
 # MAJ des poids sur données train
 # 1 epoch = 50000 imgs train (1563 batches)
@@ -72,6 +72,8 @@ def main():
     parser.add_argument("--architecture", choices=("baseline","conditioned"), default="baseline")
     parser.add_argument("--conditioning", choices=("affine", "additive"), default=None,
                         help="Avec --architecture conditioned (affine par défaut).")
+    parser.add_argument("--unet", action="store_true",
+                        help="Active le U-Net avec baseline (sans conditionnement) ou conditioned.")
     parser.add_argument("--split-seed", type=int, default=42)
     parser.add_argument("--zero-init", action="store_true", help="Initialiser conv2 et conv_out à zéro.")
     parser.add_argument("--epochs", type=int, default=5)
@@ -98,6 +100,8 @@ def main():
         parser.error("--conditioning s'utilise avec --architecture conditioned.")
     conditioning = (args.conditioning or "affine") if args.architecture == "conditioned" else None
     variant = conditioning or "baseline"
+    if args.unet:
+        variant = f"unet_{variant}"
 
     output_dir = args.output_dir or (
         Path("results")
@@ -130,12 +134,21 @@ def main():
         "num_blocks": args.num_blocks,
         "cond_channels": args.cond_channels,
     }
-    model_cls = Model if args.architecture == "baseline" else CondModel
-    if conditioning is not None:
+    model_cls = CondModel if args.unet or conditioning is not None else Model
+    if model_cls is CondModel:
         model_config["conditioning"] = conditioning
+    if args.unet:
+        # Le sampler reconstruit le U-Net à partir de la configuration du checkpoint.
+        model_config["unet"] = True
     model = model_cls(**model_config).to(device)
     if args.zero_init:
-        for layer in [model.conv_out] + [block.conv2 for block in model.blocks]:
+        # L'initialisation à zéro s'applique aussi aux blocs du U-Net hors du goulot.
+        blocks = (
+            (block for block in model.modules()
+             if isinstance(block, (ResidualBlock, CondResidualBlock)))
+            if args.unet else model.blocks
+        )
+        for layer in [model.conv_out, *(block.conv2 for block in blocks)]:
             torch.nn.init.zeros_(layer.weight)
             torch.nn.init.zeros_(layer.bias)
     optimizer = torch.optim.Adam(model.parameters(), lr=args.learning_rate)

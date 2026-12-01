@@ -23,18 +23,21 @@ import math
 def load_model(checkpoint_path, device):
     checkpoint = torch.load( checkpoint_path,map_location=device,weights_only=True,
 )
-    architecture = checkpoint.get("architecture","baseline")
-    if architecture == "baseline":
-        model_cls = Model
-    elif architecture == "conditioned":
+    architecture = checkpoint.get("architecture", "baseline")
+    model_config = checkpoint["model_config"].copy()
+    if architecture == "conditioned" or (architecture == "baseline" and model_config.get("unet")):
         from model_cond import CondModel
         model_cls = CondModel
+        if architecture == "baseline":
+            model_config["conditioning"] = None
+    elif architecture == "baseline":
+        model_cls = Model
     else:
         raise ValueError(f"Architecture inconnue dans le checkpoint : {architecture}")
     
     # Recréer le réseau avec la configuration sauvegardée
     # Model(...) recup la structure du reseau
-    model = model_cls(**checkpoint["model_config"]).to(device)
+    model = model_cls(**model_config).to(device)
     # charge les poids appris
     model.load_state_dict(checkpoint["model_state_dict"])
     model.eval()

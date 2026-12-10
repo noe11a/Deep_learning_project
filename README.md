@@ -251,3 +251,20 @@ checkpoint à 50 pas est dans `results/verification_existing_baseline/`.
   - Tester 64 canaux avec un learning rate de `0.001`, ou tester `0.0003` si l'entraînement est irrégulier.
   - Tester `--zero-init` pour initialiser `conv2` dans les blocs et `conv_out` à zéro.
   - Comparer deux et trois descentes du U-Net à 5 époques 
+
+
+## Expérience complémentaire : CNN profond
+
+Le CNN affine est prolongé à 27 blocs résiduels (56 convolutions), avec 32 canaux et 50 époques. Les modèles et fonctions d’apprentissage historiques restent inchangés.
+
+- [Résultats, protocole et commandes](experiments/cnn_deep/README.md)
+- [Architecture du code et synthèse](docs/Architecture_et_resultats.pdf)
+- `train_deep.py` : lanceur avec reprise pour le CNN profond.
+- `analyze_results.py` : comparaisons globales, par classe et appariées.
+- `test_deep.py` : vérification du CNN à 27 blocs et de la reprise.
+
+Les ajouts à `evaluate.py` permettent de sélectionner le test officiel et d’enregistrer les erreurs individuelles ainsi que les grilles de reconstruction. `compare.py` accepte la vérification du checkpoint par SHA-256 pour que les résultats restent vérifiables après un déplacement de dossier. Le prétraitement FID, le sampling et les anciens modèles sont conservés.
+
+```bash
+python -m unittest test_deep -v
+```

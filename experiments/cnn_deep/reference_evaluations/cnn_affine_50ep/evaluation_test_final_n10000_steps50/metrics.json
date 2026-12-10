@@ -1,0 +1,69 @@
+{
+  "checkpoint": "/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep/best.pt",
+  "epoch": 41,
+  "architecture": "conditioned",
+  "unet": false,
+  "conditioning": "affine",
+  "model_config": {
+    "image_channels": 1,
+    "nb_channels": 32,
+    "num_blocks": 3,
+    "cond_channels": 32,
+    "conditioning": "affine"
+  },
+  "sigma_data": 0.6646468998395588,
+  "checkpoint_sha256": "11101e50e882fdb1cebfdcd38d84d0b7ccb281d91ca9a4d360ab0b49e231a962",
+  "protocol": {
+    "split": "test",
+    "dataset": "FashionMNIST",
+    "split_seed": 42,
+    "n_images": 10000,
+    "batch_size": 64,
+    "seed": 1234,
+    "steps": 50,
+    "rho": 7.0,
+    "sigma_min": 0.002,
+    "sigma_max": 80.0,
+    "sigmas": [
+      0.05,
+      0.2,
+      0.5,
+      1.0,
+      5.0
+    ],
+    "fid_features": 2048,
+    "fid_preprocessing": "padded32_uint8_rgb"
+  },
+  "device": "cuda",
+  "torch_version": "2.14.1+cu130",
+  "edm_mse": 0.1700736154794693,
+  "denoising": [
+    {
+      "sigma": 0.05,
+      "mse": 0.0006191809161266087,
+      "psnr_db": 38.1024242890608
+    },
+    {
+      "sigma": 0.2,
+      "mse": 0.005103504924155182,
+      "psnr_db": 28.941914531884983
+    },
+    {
+      "sigma": 0.5,
+      "mse": 0.017906583054954257,
+      "psnr_db": 23.490472699096646
+    },
+    {
+      "sigma": 1.0,
+      "mse": 0.04345324378243856,
+      "psnr_db": 19.640377892721506
+    },
+    {
+      "sigma": 5.0,
+      "mse": 0.19666796371741121,
+      "psnr_db": 13.08326370167564
+    }
+  ],
+  "fid": 86.1364673522757,
+  "evaluation_seconds": 1255.3229598240014
+}

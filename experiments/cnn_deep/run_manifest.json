@@ -1,0 +1,28 @@
+{
+  "phase": "cnn_final",
+  "epochs": 50,
+  "seeds": [
+    42
+  ],
+  "n_images": 10000,
+  "split": "test",
+  "specs": [
+    [
+      "cnn_B27",
+      [
+        "--cnn",
+        "--num-blocks",
+        "27",
+        "--conditioning",
+        "affine"
+      ]
+    ]
+  ],
+  "source_archive_sha256": "b9d1bba6a6c6155acb7006efe6d038c4b0504b0d747fecd0184b338cdaa816d5",
+  "torch_version": "2.14.1+cu130",
+  "gpu": "Tesla T4",
+  "reference_training_epochs": {
+    "cnn_affine": 50,
+    "unet_affine": 5
+  }
+}

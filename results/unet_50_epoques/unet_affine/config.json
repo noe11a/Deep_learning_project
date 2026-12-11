@@ -1,0 +1,28 @@
+{
+  "architecture": "conditioned",
+  "variant": "unet_affine",
+  "model_config": {
+    "image_channels": 1,
+    "nb_channels": 32,
+    "num_blocks": 3,
+    "cond_channels": 32,
+    "conditioning": "affine",
+    "unet": true
+  },
+  "sigma_data": 0.6646468998395588,
+  "image_size": 32,
+  "num_parameters": 614465,
+  "epochs": 50,
+  "seed": 42,
+  "split_seed": 42,
+  "batch_size": 32,
+  "learning_rate": 0.001,
+  "zero_init": false,
+  "validation_seed": 1234,
+  "optimizer": "Adam",
+  "torch_version": "2.14.1+cu130",
+  "device": "cuda",
+  "gpu": "Tesla T4",
+  "source_commit": "7a04f00eda435201f685818b06c62178f3854162",
+  "training_code_sha256": "2d671977669e0422b691cf3d64539e8c31186be1127a439514078859bbfa6844"
+}

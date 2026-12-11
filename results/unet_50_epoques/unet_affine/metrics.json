@@ -1,0 +1,8 @@
+{
+  "best_epoch": 38,
+  "best_valid_loss": 0.15017052466869354,
+  "last_train_loss": 0.1590538434934616,
+  "last_valid_loss": 0.15573235808610916,
+  "training_seconds": 2155.263450383,
+  "num_parameters": 614465
+}

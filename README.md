@@ -251,3 +251,25 @@ checkpoint à 50 pas est dans `results/verification_existing_baseline/`.
   - Tester 64 canaux avec un learning rate de `0.001`, ou tester `0.0003` si l'entraînement est irrégulier.
   - Tester `--zero-init` pour initialiser `conv2` dans les blocs et `conv_out` à zéro.
   - Comparer deux et trois descentes du U-Net à 5 époques 
+
+## U-Net affine à 50 époques
+
+Le U-Net affine utilise 32 canaux, deux descentes de résolution et trois blocs
+résiduels au goulot. Il a été entraîné 50 époques sur Tesla T4 avec Adam, un taux
+d’apprentissage de 0,001, un batch de 32 et les graines d’entraînement et de
+split 42. Le meilleur checkpoint en validation est celui de l’époque 38.
+
+| Modèle | Paramètres | FID ↓ | MSE EDM ↓ | PSNR à σ = 1 ↑ | Temps d’entraînement |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| CNN profond affine de Lucie | 614 049 | 30,68 | 0,14528 | 20,92 dB | 1 h 50 min |
+| U-Net affine | 614 465 | 26,72 | 0,15050 | 20,84 dB | 36 min |
+
+Les deux FID utilisent 10 000 générations à 50 pas d’Euler et les 10 000 images
+du test officiel de FashionMNIST. Sur cette graine, le U-Net obtient un FID
+inférieur de 12,9 %, et le CNN profond garde l’avantage sur la MSE EDM et le
+PSNR à σ = 1. Les pertes du U-Net présentent deux pics simultanés en
+entraînement et en validation, aux époques 21 et 40.
+
+- [Checkpoints et pertes du U-Net](results/unet_50_epoques/unet_affine)
+- [Métriques test](results/unet_50_epoques/unet_affine/evaluation_test_n10000_steps50/metrics.json)
+- [Tableau comparatif](results/unet_50_epoques/unet_affine/evaluation_test_n10000_steps50/comparaison_cnn_unet.csv)

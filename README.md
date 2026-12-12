@@ -160,10 +160,11 @@ a ses propres paramètres enregistrés dans evaluation/metrics.json. Les protoco
 d'évaluation incompatibles sont refusés ; les différences d'entraînement sont signalées.
 Sans evaluate.py, la comparaison fonctionne avec les pertes et les images ; les
 colonnes d'évaluation absentes restent vides. Pour `evaluation_final`, ajouter
-`--evaluation-name evaluation_final`. Pour seulement tracer les pertes :
+`--evaluation-name evaluation_final`. Pour tracer les pertes, `--losses-only` lit
+les fichiers `loss.csv` et produit `losses.png` dans le dossier de sortie.
 
 ```powershell
-python plot_losses.py results/reference/baseline results/reference/additive results/reference/affine --output results/reference/losses.png
+python compare.py results/reference/baseline results/reference/additive results/reference/affine --losses-only --output-dir results/reference/courbes
 ```
 
 ### Résultat du U-Net affine à cinq époques
@@ -223,7 +224,6 @@ garantie d'identité numérique CPU/GPU ou entre versions de PyTorch.
 - `edm.py`, `loss.py`, `data.py` : coefficients, objectif, données partagés.
 - `train.py`, `sample.py` : entraînement et génération.
 - `evaluate.py`, `compare.py` : les deux nouveaux points d'entrée.
-- `plot_losses.py` : tracé simplifié, également appelé par compare.py.
 - `tests/` : vérifications sur données artificielles.
 
 Les poids Inception sont mis en cache dans `data/torch_hub/`.

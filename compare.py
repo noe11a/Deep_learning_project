@@ -15,6 +15,7 @@ elle ne dépend pas des PNG déjà produits par sample.py.
 # Outils de lecture des résultats, génération et tracé sans fenêtre graphique.
 import argparse
 import csv
+import hashlib
 import json
 from pathlib import Path
 import torch
@@ -66,7 +67,10 @@ def main():
         eval_path = run / args.evaluation_name / "metrics.json"
         if eval_path.exists():
             evaluation = json.loads(eval_path.read_text(encoding="utf-8"))
-            if Path(evaluation["checkpoint"]).resolve() != (run / "best.pt").resolve():
+            expected_hash = evaluation.get("checkpoint_sha256")
+            matches = (expected_hash == hashlib.sha256((run / "best.pt").read_bytes()).hexdigest()
+                       if expected_hash else Path(evaluation["checkpoint"]).resolve() == (run / "best.pt").resolve())
+            if not matches:
                 parser.error(f"{eval_path} doit évaluer best.pt pour ce tableau.")
             evaluations.append(evaluation)
             row.update(edm_mse=evaluation["edm_mse"], fid=evaluation["fid"])

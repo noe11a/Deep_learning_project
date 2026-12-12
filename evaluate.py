@@ -10,6 +10,8 @@ import math
 from pathlib import Path
 import time
 import torch
+import numpy as np
+import hashlib
 from torch.utils.data import DataLoader, Subset
 from data import load_dataset
 from sample import build_sigma_schedule, denoise, load_model, sample
@@ -17,26 +19,40 @@ from train import validate
 
 
 @torch.no_grad()
-def denoising_metrics(model, loader, sigma_data, device, sigmas, seed):
+def denoising_metrics(model, loader, sigma_data, device, sigmas, seed, detail_path=None):
     """Mesurer la reconstruction à chaque sigma, sans modifier les poids."""
     model.eval()
     results = []
+    details = {}
     for sigma in sigmas:
         # Repartir du même bruit pour chaque sigma et chaque modèle.
         # Seule son amplitude change avec sigma.
         rng = torch.Generator(device=device).manual_seed(seed)
         squared_error, pixels = 0.0, 0
-        for images, _ in loader:
+        per_image, labels = [], []
+        for images, target in loader:
             images = images.to(device)
             noise = torch.randn(images.shape, device=device, generator=rng)
             prediction = denoise(model, images + sigma * noise, sigma, sigma_data)
-            squared_error += (prediction - images).double().square().sum().item()
+            if detail_path is not None and not per_image:
+                from torchvision.utils import save_image
+                grid = torch.cat([images[:8], (images + sigma * noise)[:8], prediction[:8]])
+                save_image((grid.clamp(-1, 1) + 1) / 2,
+                           detail_path.parent / f"reconstruction_sigma_{sigma}.png", nrow=8)
+            errors = (prediction - images).double().square()
+            per_image.append(errors.flatten(1).mean(1).cpu().numpy())
+            labels.append(target.numpy())
+            squared_error += errors.sum().item()
             pixels += images.numel()
         # Moyenne sur tous les pixels de toutes les images, et non sur les lots.
         mse = squared_error / pixels
         # PSNR global, plage = 2 (pixels dans [-1,1]), sans clipping.
         results.append({"sigma": sigma, "mse": mse,
                         "psnr_db": 10 * math.log10(4 / max(mse, 1e-30))})
+        details[f"mse_{sigma}"] = np.concatenate(per_image)
+        details["labels"] = np.concatenate(labels)
+    if detail_path is not None:
+        np.savez_compressed(detail_path, **details)
     return results
 
 
@@ -64,6 +80,7 @@ def main():
     parser.add_argument("--seed", type=int, default=1234)
     parser.add_argument("--fid", action="store_true", help="Nécessite torchmetrics et torch-fidelity ; téléchargement initial Inception")
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
+    parser.add_argument("--split", choices=["validation", "test"], default="validation")
     args = parser.parse_args()
 
     # 2. Valider les paramètres, choisir CPU/GPU et éviter tout écrasement.
@@ -99,6 +116,9 @@ def main():
     split_seed = checkpoint.get("config", {}).get("split_seed", 42)
     model, sigma_data, size, channels = load_model(args.checkpoint, device)
     _, valid, _ = load_dataset("FashionMNIST", args.data_dir, split_seed=split_seed)
+    if args.split == "test":
+        from torchvision.datasets import FashionMNIST
+        valid = FashionMNIST(args.data_dir, train=False, download=True, transform=valid.dataset.transform)
     loader = DataLoader(Subset(valid, range(args.n_images)), batch_size=args.batch_size, shuffle=False)
     start = time.perf_counter()
     # 5. Décrire le protocole pour pouvoir vérifier/reproduire la comparaison.
@@ -108,7 +128,8 @@ def main():
                "architecture": architecture, "unet": model_config.get("unet", False),
                "conditioning": model_config.get("conditioning", "affine") if architecture == "conditioned" else None,
                "model_config": model_config, "sigma_data": sigma_data,
-               "protocol": {"dataset": "FashionMNIST", "split_seed": split_seed,
+               "checkpoint_sha256": hashlib.sha256(args.checkpoint.read_bytes()).hexdigest(),
+               "protocol": {"split": args.split, "dataset": "FashionMNIST", "split_seed": split_seed,
                    "n_images": args.n_images, "batch_size": args.batch_size, "seed": args.seed,
                    "steps": args.steps, "rho": args.rho, "sigma_min": args.sigma_min,
                    "sigma_max": args.sigma_max, "sigmas": args.sigmas,
@@ -119,7 +140,8 @@ def main():
     # MSE plus basse = mieux ; PSNR plus haut = mieux.
     # pour le MSE EDM : validate dans train.py
     metrics["edm_mse"] = validate(model, loader, sigma_data, device, seed=args.seed)
-    metrics["denoising"] = denoising_metrics(model, loader, sigma_data, device, args.sigmas, args.seed)
+    output.mkdir(parents=True, exist_ok=True)
+    metrics["denoising"] = denoising_metrics(model, loader, sigma_data, device, args.sigmas, args.seed, output / "per_image.npz")
     metrics["fid"] = None
     # 7. FID optionnel : comparer les distributions réelles et générées.
     # Il ne compare pas chaque image générée à une image réelle correspondante.

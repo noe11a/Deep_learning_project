@@ -1,0 +1,151 @@
+run,sigma,label,n,class_name,mse,psnr_global_db
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.05,0,1000,T-shirt/top,0.0005918571117896456,38.29843120840715
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.05,1,1000,Trouser,0.00041405223360136236,39.85004859545433
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.05,2,1000,Pullover,0.000659025999012705,37.831574431906645
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.05,3,1000,Dress,0.0005211138072050498,38.85127411130835
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.05,4,1000,Coat,0.0007156035378931267,37.4738751230621
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.05,5,1000,Sandal,0.0004695800612962492,39.30350343149844
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.05,6,1000,Shirt,0.0007441886127069793,37.30376971001704
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.05,7,1000,Sneaker,0.0004670540210759556,39.32692875861746
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.05,8,1000,Bag,0.0006855191786964419,37.660403818223855
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.05,9,1000,Ankle boot,0.0005949218664616693,38.27600059536773
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.2,0,1000,T-shirt/top,0.004397359604932639,29.588680087530683
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.2,1,1000,Trouser,0.0030336278462709354,31.200976891766143
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.2,2,1000,Pullover,0.004745074028191684,29.258169990568817
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.2,3,1000,Dress,0.0044562408754702095,29.530913333857654
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.2,4,1000,Coat,0.005070858293377879,28.969785170971743
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.2,5,1000,Sandal,0.0045242118124973986,29.4651706199642
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.2,6,1000,Shirt,0.005723968003904768,28.443627938723758
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.2,7,1000,Sneaker,0.003970649251912743,30.031984660587398
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.2,8,1000,Bag,0.005527662509283935,28.59518471945541
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.2,9,1000,Ankle boot,0.004433040333503697,29.55358308632642
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.5,0,1000,T-shirt/top,0.014255616717265291,24.48073981109237
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.5,1,1000,Trouser,0.00921653277064844,26.374924197079125
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.5,2,1000,Pullover,0.01505415237989311,24.244036836278617
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.5,3,1000,Dress,0.014615410711334844,24.372489672444864
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.5,4,1000,Coat,0.014943440135597662,24.276094032245524
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.5,5,1000,Sandal,0.01695861471703085,23.726696177775935
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.5,6,1000,Shirt,0.017468047710044288,23.598156218993225
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.5,7,1000,Sneaker,0.012864548488770212,24.92665443088373
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.5,8,1000,Bag,0.018337294562619573,23.387247299610394
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,0.5,9,1000,Ankle boot,0.013691303989113873,24.656151780875284
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,1.0,0,1000,T-shirt/top,0.031503057413085574,21.0370728664323
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,1.0,1,1000,Trouser,0.02033608805937152,22.937925775310738
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,1.0,2,1000,Pullover,0.03226743713245742,20.93295518748118
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,1.0,3,1000,Dress,0.031120767967155353,21.09009685793645
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,1.0,4,1000,Coat,0.031610498076145715,21.022286524001995
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,1.0,5,1000,Sandal,0.04164239293611362,19.825243134988362
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,1.0,6,1000,Shirt,0.03577053886914658,20.485345086535794
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,1.0,7,1000,Sneaker,0.02749410262346178,21.62820441961411
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,1.0,8,1000,Bag,0.04175683822989783,19.813323842670233
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,1.0,9,1000,Ankle boot,0.03011452284112045,21.23284005080208
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,5.0,0,1000,T-shirt/top,0.14986742656297095,14.263527414096512
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,5.0,1,1000,Trouser,0.11675467601941263,15.347857082674441
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,5.0,2,1000,Pullover,0.14232823996930563,14.487689124240351
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,5.0,3,1000,Dress,0.13533677038047423,14.706441828769371
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,5.0,4,1000,Coat,0.13910439345276565,14.587191444260634
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,5.0,5,1000,Sandal,0.18470426961189793,13.355830566486555
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,5.0,6,1000,Shirt,0.13965839246703676,14.569929525253947
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,5.0,7,1000,Sneaker,0.16235360494157272,13.915980550715108
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,5.0,8,1000,Bag,0.2009106593416007,12.990570124172848
+/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42,5.0,9,1000,Ankle boot,0.17088868003695618,13.693466960753966
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.05,0,1000,T-shirt/top,0.0006327749734356316,38.00810697061064
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.05,1,1000,Trouser,0.00043566138987216906,39.62910918673533
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.05,2,1000,Pullover,0.0007009376376235054,37.563806107946405
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.05,3,1000,Dress,0.0005476788221167826,38.63534043562665
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.05,4,1000,Coat,0.000755912181329369,37.23588647386809
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.05,5,1000,Sandal,0.0004932701518257261,39.08975154579731
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.05,6,1000,Shirt,0.0007861241442240769,37.06568856364726
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.05,7,1000,Sneaker,0.0004891974954725902,39.12575766400383
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.05,8,1000,Bag,0.0007176488656154664,37.461479886266304
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.05,9,1000,Ankle boot,0.000632603499750765,38.00928401095332
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.2,0,1000,T-shirt/top,0.004989745759793015,29.039815735466345
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.2,1,1000,Trouser,0.003392421608745125,30.715501704516832
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.2,2,1000,Pullover,0.005408743696821922,28.689635892338792
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.2,3,1000,Dress,0.004866969674754961,29.148013510897183
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.2,4,1000,Coat,0.005649949499524318,28.50015425309575
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.2,5,1000,Sandal,0.004988410843774525,29.040977767066224
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.2,6,1000,Shirt,0.0063826745129790426,27.97057293353015
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.2,7,1000,Sneaker,0.004368031569289243,29.61774222822085
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.2,8,1000,Bag,0.006002567077966705,28.237229693830663
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.2,9,1000,Ankle boot,0.004985534997902999,29.043482220263073
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.5,0,1000,T-shirt/top,0.017571075502005706,23.57261646435328
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.5,1,1000,Trouser,0.011572166422617774,25.386453205945987
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.5,2,1000,Pullover,0.01888913894977207,23.25847830012038
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.5,3,1000,Dress,0.01696038839338881,23.726241979370908
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.5,4,1000,Coat,0.018246187773045982,23.408878514163156
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.5,5,1000,Sandal,0.02046265177283478,22.91098077705267
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.5,6,1000,Shirt,0.02131565586805004,22.73361291197132
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.5,7,1000,Sneaker,0.015457865904697237,24.12910455807051
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.5,8,1000,Bag,0.021712979862886516,22.653405617380557
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,0.5,9,1000,Ankle boot,0.016877720100243777,23.747462110499775
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,1.0,0,1000,T-shirt/top,0.042479164470587576,19.738840253774757
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,1.0,1,1000,Trouser,0.030429017614049498,21.187720597284
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,1.0,2,1000,Pullover,0.04613395981819206,19.380392583025415
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,1.0,3,1000,Dress,0.039710746584697865,20.03151939203223
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,1.0,4,1000,Coat,0.04318828101785795,19.66694072747368
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,1.0,5,1000,Sandal,0.05448848658960055,18.65755245727267
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,1.0,6,1000,Shirt,0.04791399898493477,19.215975719911523
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,1.0,7,1000,Sneaker,0.036029005654449504,20.454077149046633
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,1.0,8,1000,Bag,0.052910705151295805,18.785164418300017
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,1.0,9,1000,Ankle boot,0.04124907193872003,19.866458095069117
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,5.0,0,1000,T-shirt/top,0.1912286326812288,13.20507071565364
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,5.0,1,1000,Trouser,0.2170683362179812,12.654635138372353
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,5.0,2,1000,Pullover,0.19439842358843087,13.13367252495019
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,5.0,3,1000,Dress,0.1921498270314044,13.184199934687369
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,5.0,4,1000,Coat,0.20244778764937046,12.957469561702839
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,5.0,5,1000,Sandal,0.17637872020602355,13.556138042655807
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,5.0,6,1000,Shirt,0.17630391051995659,13.557980460257841
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,5.0,7,1000,Sneaker,0.1781930987399678,13.511691111399484
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,5.0,8,1000,Bag,0.217510601807863,12.64579561327234
+/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep,5.0,9,1000,Ankle boot,0.22100029873188617,12.576671305952406
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.05,0,1000,T-shirt/top,0.0006574716823790028,37.84182939035186
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.05,1,1000,Trouser,0.0004548515226078316,39.44190338485256
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.05,2,1000,Pullover,0.0007300252160549544,37.38722129831636
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.05,3,1000,Dress,0.0005697005243054463,38.46413372182222
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.05,4,1000,Coat,0.0007739440960367898,37.13350399714291
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.05,5,1000,Sandal,0.000514811126816319,38.90412066415919
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.05,6,1000,Shirt,0.0008033525928987857,36.971537915772345
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.05,7,1000,Sneaker,0.0005092928093455463,38.95092446869035
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.05,8,1000,Bag,0.0007473619312869329,37.28529019105601
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.05,9,1000,Ankle boot,0.0006575116596072257,37.84156532784902
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.2,0,1000,T-shirt/top,0.005020864660381197,29.01281476394923
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.2,1,1000,Trouser,0.003432695379259659,30.664247259087453
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.2,2,1000,Pullover,0.005428434549480155,28.673853854118416
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.2,3,1000,Dress,0.004890544255991584,29.127027980078097
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.2,4,1000,Coat,0.005646326443126382,28.502940079970358
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.2,5,1000,Sandal,0.005124394774879262,28.924174116394994
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.2,6,1000,Shirt,0.006360244583325675,27.98586174555915
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.2,7,1000,Sneaker,0.004448925118923832,29.538048952476764
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.2,8,1000,Bag,0.006181321814588259,28.109786367247096
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.2,9,1000,Ankle boot,0.005066529439249805,28.973494208496284
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.5,0,1000,T-shirt/top,0.016355387616042598,23.88399150142193
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.5,1,1000,Trouser,0.010890110794695094,25.650276930891817
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.5,2,1000,Pullover,0.017529784567634144,23.582834124653495
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.5,3,1000,Dress,0.016144343250657202,23.940396086466244
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.5,4,1000,Coat,0.01700331410524372,23.715264136353127
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.5,5,1000,Sandal,0.01948486376413501,23.123626177243363
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.5,6,1000,Shirt,0.019593314549387477,23.099520806652983
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.5,7,1000,Sneaker,0.014816695275646649,24.31308642178278
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.5,8,1000,Bag,0.020847495042870392,22.830061120860286
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,0.5,9,1000,Ankle boot,0.015829377942904607,24.025961428757224
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,1.0,0,1000,T-shirt/top,0.035044065462631675,20.574455083990067
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,1.0,1,1000,Trouser,0.024429699349778886,22.14141869075584
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,1.0,2,1000,Pullover,0.03733514299378893,20.299421723104118
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,1.0,3,1000,Dress,0.03418189706264802,20.6826382934532
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,1.0,4,1000,Coat,0.035723993158412876,20.490999938063766
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,1.0,5,1000,Sandal,0.04684582112961341,19.31389135512792
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,1.0,6,1000,Shirt,0.038801234799176174,20.13214444652946
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,1.0,7,1000,Sneaker,0.03192869630751834,20.978788052661187
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,1.0,8,1000,Bag,0.0462848322097678,19.36621297649697
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,1.0,9,1000,Ankle boot,0.03460643509239683,20.629031276432272
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,5.0,0,1000,T-shirt/top,0.1473294089769689,14.337705446782568
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,5.0,1,1000,Trouser,0.15024969587909254,14.25246389709196
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,5.0,2,1000,Pullover,0.14753853893222074,14.331545129838048
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,5.0,3,1000,Dress,0.14262158112088008,14.47874744545916
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,5.0,4,1000,Coat,0.14448943113699625,14.42223910095251
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,5.0,5,1000,Sandal,0.17790539421465376,13.518708749352
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,5.0,6,1000,Shirt,0.14146132741228,14.514222623297057
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,5.0,7,1000,Sneaker,0.13669569485660907,14.663051543714108
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,5.0,8,1000,Bag,0.19164350650842135,13.195658827667442
+/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep,5.0,9,1000,Ankle boot,0.1806217375088897,13.452899756269662

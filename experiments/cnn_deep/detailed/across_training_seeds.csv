@@ -1,0 +1,10 @@
+variant,metric,n_seeds,mean,sample_std
+affine,fid,1,86.1364673522757,
+affine,edm_mse,1,0.1700736154794693,
+affine,best_valid_loss,1,0.16934784638881684,
+cnn_B27_affine,fid,1,30.677273207631345,
+cnn_B27_affine,edm_mse,1,0.1452846809387207,
+cnn_B27_affine,best_valid_loss,1,0.14449499802589416,
+unet_affine,fid,1,46.836252068411966,
+unet_affine,edm_mse,1,0.16148894910812378,
+unet_affine,best_valid_loss,1,0.16095051198005678,

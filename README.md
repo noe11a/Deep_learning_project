@@ -273,3 +273,19 @@ entraînement et en validation, aux époques 21 et 40.
 - [Checkpoints et pertes du U-Net](results/unet_50_epoques/unet_affine)
 - [Métriques test](results/unet_50_epoques/unet_affine/evaluation_test_n10000_steps50/metrics.json)
 - [Tableau comparatif](results/unet_50_epoques/unet_affine/evaluation_test_n10000_steps50/comparaison_cnn_unet.csv)
+
+## Expérience complémentaire : CNN profond
+
+Le CNN affine est prolongé à 27 blocs résiduels (56 convolutions), avec 32 canaux et 50 époques. Les modèles et fonctions d’apprentissage historiques restent inchangés.
+
+- [Résultats, protocole et commandes](experiments/cnn_deep/README.md)
+- [Architecture du code et synthèse](docs/Architecture_et_resultats.pdf)
+- `train_deep.py` : lanceur avec reprise pour le CNN profond.
+- `analyze_results.py` : comparaisons globales, par classe et appariées.
+- `test_deep.py` : vérification du CNN à 27 blocs et de la reprise.
+
+Les ajouts à `evaluate.py` permettent de sélectionner le test officiel et d’enregistrer les erreurs individuelles ainsi que les grilles de reconstruction. `compare.py` accepte la vérification du checkpoint par SHA-256 pour que les résultats restent vérifiables après un déplacement de dossier. Le prétraitement FID, le sampling et les anciens modèles sont conservés.
+
+```bash
+python -m unittest test_deep -v
+```

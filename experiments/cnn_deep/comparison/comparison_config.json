@@ -1,0 +1,13 @@
+{
+  "runs": [
+    "/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42",
+    "/content/drive/MyDrive/EDM_CNN_final_v1/references/cnn_affine_50ep",
+    "/content/drive/MyDrive/EDM_CNN_final_v1/references/unet_affine_5ep"
+  ],
+  "checkpoint": "best.pt",
+  "steps": 50,
+  "seed": 42,
+  "n_images": 16,
+  "device": "cuda",
+  "evaluation_name": "evaluation_test_final_n10000_steps50"
+}

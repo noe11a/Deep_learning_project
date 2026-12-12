@@ -10,6 +10,7 @@ from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+import unittest
 from unittest.mock import patch
 
 import torch
@@ -66,7 +67,7 @@ def run_one(architecture: str, root: Path):
         '--steps', '3', '--seed', '17', '--rho', '5',
         '--sigma-min', '0.01', '--sigma-max', '10', '--device', 'cpu',
     ]
-    subprocess.run(cmd, check=True, cwd=Path(__file__).parent,
+    subprocess.run(cmd, check=True, cwd=Path(__file__).resolve().parents[1],
                    env={**os.environ, 'OMP_NUM_THREADS': '1'})
     assert (root_sample / 'generated_images.png').is_file()
     assert (root_sample / 'denoising_steps.png').is_file()
@@ -91,12 +92,18 @@ def run_one(architecture: str, root: Path):
         assert metrics['architecture'] == 'baseline' and metrics['unet'] is True
         assert metrics['conditioning'] is None
 
-    print(f'[integration] {architecture}: OK')
 
+class TrainGenerationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        torch.set_num_threads(1)
 
-if __name__ == '__main__':
-    torch.set_num_threads(1)
-    with TemporaryDirectory() as tmp:
-        for arch in ('baseline', 'affine', 'additive', 'unet_baseline', 'unet_affine', 'unet_additive'):
-            run_one(arch, Path(tmp))
-    print('Tests de bout en bout réussis (données artificielles).')
+    def test_training_and_generation(self):
+        variants = (
+            'baseline', 'affine', 'additive',
+            'unet_baseline', 'unet_affine', 'unet_additive',
+        )
+        with TemporaryDirectory() as tmp:
+            for variant in variants:
+                with self.subTest(variant=variant):
+                    run_one(variant, Path(tmp))

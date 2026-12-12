@@ -224,10 +224,7 @@ garantie d'identité numérique CPU/GPU ou entre versions de PyTorch.
 - `train.py`, `sample.py` : entraînement et génération.
 - `evaluate.py`, `compare.py` : les deux nouveaux points d'entrée.
 - `plot_losses.py` : tracé simplifié, également appelé par compare.py.
-- `test_fonctions.py`, `test_gen_train.py` : vérifications techniques et test
-  d'entraînement, de génération et d'évaluation sur données artificielles.
-
-
+- `tests/` : vérifications sur données artificielles.
 
 Les poids Inception sont mis en cache dans `data/torch_hub/`.
 Les essais techniques locaux sont dans `results/verification_three_models/`
@@ -282,10 +279,20 @@ Le CNN affine est prolongé à 27 blocs résiduels (56 convolutions), avec 32 ca
 - [Architecture du code et synthèse](docs/Architecture_et_resultats.pdf)
 - `train_deep.py` : lanceur avec reprise pour le CNN profond.
 - `analyze_results.py` : comparaisons globales, par classe et appariées.
-- `test_deep.py` : vérification du CNN à 27 blocs et de la reprise.
 
 Les ajouts à `evaluate.py` permettent de sélectionner le test officiel et d’enregistrer les erreurs individuelles ainsi que les grilles de reconstruction. `compare.py` accepte la vérification du checkpoint par SHA-256 pour que les résultats restent vérifiables après un déplacement de dossier. Le prétraitement FID, le sampling et les anciens modèles sont conservés.
 
+## Lancer tous les tests
+
+Depuis la racine du projet, après avoir installé les dépendances :
+
 ```bash
-python -m unittest test_deep -v
+python3 -m unittest discover -s tests -v
 ```
+
+Sous Windows, utiliser `python` si c’est le nom de l’interpréteur du venv.
+Les tests utilisent des données artificielles et s’exécutent sur CPU, sans télécharger FashionMNIST.
+
+- [Fonctions EDM, entraînement et sampling](tests/test_fonctions.py)
+- [Entraînement, génération et évaluation de bout en bout](tests/test_gen_train.py)
+- [Architecture du CNN profond et reprise de l’entraînement](tests/test_deep.py)

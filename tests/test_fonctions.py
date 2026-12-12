@@ -1,6 +1,9 @@
 """Tests techniques rapides, sans téléchargement ni entraînement sur FashionMNIST."""
+from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import unittest
+
 import torch
 
 from model import Model
@@ -66,20 +69,25 @@ def check(name, model_cls):
     val1 = validate(model, tiny, 0.65, torch.device("cpu"), seed=202)
     val2 = validate(model, tiny, 0.65, torch.device("cpu"), seed=202)
     assert val1 == val2, "Validation non reproductible malgré une seed identique"
-    print(name, ": OK")
 
 
-if __name__ == "__main__":
-    torch.set_num_threads(1)
-    schedule = build_sigma_schedule(50)
-    assert len(schedule) == 50
-    assert schedule[0] > schedule[-1] > 0
-    assert torch.all(schedule[:-1] > schedule[1:])
-    from functools import partial
-    for arch, klass in (("baseline", Model), ("affine", CondModel),
-                        ("additive", partial(CondModel, conditioning="additive"))):
-        check(arch, klass)
-    print("Tous les tests techniques ont réussi.")
+class FunctionTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        torch.set_num_threads(1)
 
-# Test supplémentaire : une mise à jour Adam et validation reproductible,
-# uniquement sur des tenseurs artificiels (pas de téléchargement de dataset).
+    def test_sigma_schedule(self):
+        schedule = build_sigma_schedule(50)
+        self.assertEqual(len(schedule), 50)
+        self.assertGreater(schedule[-1].item(), 0)
+        self.assertTrue(bool(torch.all(schedule[:-1] > schedule[1:])))
+
+    def test_training_and_sampling_functions(self):
+        variants = (
+            ("baseline", Model),
+            ("affine", CondModel),
+            ("additive", partial(CondModel, conditioning="additive")),
+        )
+        for name, model_cls in variants:
+            with self.subTest(variant=name):
+                check(name, model_cls)

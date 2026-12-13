@@ -2,13 +2,23 @@
 
 Ce projet étudie la génération d’images FashionMNIST avec un modèle de diffusion inspiré de Karras et al., *Elucidating the Design Space of Diffusion-Based Generative Models* (EDM, 2022). Nous comparons le conditionnement sur le niveau de bruit, une architecture U-Net et un CNN résiduel plus profond.
 
-La branche **`main`** est la version de référence pour le rendu. `training-pipeline` est synchronisée avec cette version pour le travail en commun.
+La branche **`main`** est la version de référence pour le rendu. 
 
 ## Méthode
 
 Les images sont complétées de 28 × 28 à 32 × 32 pixels et normalisées dans [-1, 1]. Le jeu d’apprentissage est partagé en 50 000 images d’entraînement et 10 000 de validation ; le test officiel contient 10 000 autres images.
 
-À l’entraînement, on tire un niveau de bruit log-normal et on forme `x = y + sigma * epsilon`. Le réseau `F_theta` apprend par MSE la cible `(y - c_skip * x) / c_out`, à partir de `c_in * x` et de l’embedding de `log(sigma)/4`. Le débruiteur complet est `D_theta(x, sigma) = c_skip * x + c_out * F_theta(...)`. La génération part d’un bruit gaussien et applique Euler sur une suite de niveaux de bruit décroissants, jusqu’à zéro. Les équations et les consignes initiales sont dans [instructions.ipynb](instructions.ipynb).
+À l’entraînement, on tire un niveau de bruit $\sigma$ selon une loi log-normale et on forme $x = y + \sigma\epsilon$, où $y$ est l’image propre et $\epsilon$ un bruit gaussien standard. Le réseau $F_\theta$ reçoit $c_{\mathrm{in}}x$ et $c_{\mathrm{noise}} = \log(\sigma)/4$. Dans les variantes conditionnées, ce niveau de bruit est transformé en un vecteur (*embedding*) qui module les blocs du réseau. La MSE compare la prédiction du réseau à la cible $\frac{y - c_{\mathrm{skip}}x}{c_{\mathrm{out}}}$.
+
+Le débruiteur complet est défini par
+
+$$
+D_\theta(x,\sigma) =
+c_{\mathrm{skip}}x +
+c_{\mathrm{out}} F_\theta(c_{\mathrm{in}}x, c_{\mathrm{noise}}).
+$$
+
+La génération part d’un bruit gaussien et applique la méthode d’Euler le long d’une suite de niveaux de bruit décroissants, jusqu’à $\sigma = 0$. Les équations et les consignes initiales sont dans [instructions.ipynb](instructions.ipynb).
 
 ## Démarche et observations
 

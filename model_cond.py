@@ -1,3 +1,5 @@
+''' Model Conditionel adapté affine et additive et ajout du reseau avec architecture U-Net '''
+
 from functools import partial
 
 import torch
@@ -116,7 +118,8 @@ class CondModel(nn.Module):
         unet: bool = False,
     ) -> None:
         super().__init__()
-        self.noise_emb = NoiseEmbedding(cond_channels) if conditioning is not None else None
+        self.noise_emb = NoiseEmbedding(
+            cond_channels) if conditioning is not None else None
         block = (
             UnconditionedResidualBlock if conditioning is None
             else partial(CondResidualBlock, cond_channels=cond_channels, conditioning=conditioning)
@@ -131,38 +134,33 @@ class CondModel(nn.Module):
             block(bottleneck_channels)
             for _ in range(num_blocks)
         ])
-
+        # --- UNET architecture ----
         if unet:
-            # ENCODEUR : réduit la résolution 32x32 → 16x16 → 8x8
+            # ENCODEUR : résolution 32x32 → 16x16 → 8x8
 
-            # Bloc résiduel
-            self.encoder_full = block(nb_channels)  # [32, 32, 32]
+            self.encoder_full = block(nb_channels)  # Res block [32, 32, 32]
 
-            # Downsampling : 32 → 64 canaux, résolution 32x32 → 16x16 (stride=2)
-            self.down_full = nn.Conv2d(
+            self.down_full = nn.Conv2d(  # Downsampling : 32 → 64 canaux, résolution 32x32 → 16x16 (stride=2)
                 nb_channels, bottleneck_channels,
                 kernel_size=3, stride=2, padding=1
             )  # [64, 16, 16]
 
-            # Bloc résiduel
-            self.encoder_half = block(bottleneck_channels)
+            self.encoder_half = block(bottleneck_channels)  # ResBlock
 
-            # Downsampling : garde 64 canaux, résolution 16x16 → 8x8
-            self.down_half = nn.Conv2d(
+            self.down_half = nn.Conv2d(  # Downsampling, résolution 16x16 → 8x8
                 bottleneck_channels, bottleneck_channels,
                 kernel_size=3, stride=2, padding=1
             )  # [64, 8, 8]
 
-            # DÉCODEUR : remonte 8x8 → 16x16 → 32x32
-            # Les skip connections récupèrent les détails de l'encodeur
+            # DÉCODEUR : 8x8 → 16x16 → 32x32
+            # Les skip connections (encoder_half, down_half) récupèrent les détails de l'encodeur
 
-            # Fusion après concaténation : 64 + 64(de concat) → 64 canaux
+            # Fusion après concaténation
             self.merge_half = nn.Conv2d(
                 2 * bottleneck_channels, bottleneck_channels,
                 kernel_size=3, padding=1
             )  # [64, 16, 16]
 
-            # Bloc résiduel
             self.decoder_half = block(bottleneck_channels)
 
             # Fusion après concaténation : 64 + 32 → 32 canaux
@@ -171,7 +169,6 @@ class CondModel(nn.Module):
                 kernel_size=3, padding=1
             )  # [32, 32, 32]
 
-            # Bloc résiduel après la fusion à 32x32
             self.decoder_full = block(nb_channels)
 
         # Dernière convolution  (sortie de F_theta)
@@ -184,7 +181,6 @@ class CondModel(nn.Module):
         # Encode le niveau de bruit pour conditionner les blocs résiduels
         cond = self.noise_emb(c_noise) if self.noise_emb is not None else None
 
-        # Première convolution : 1 → 32 canaux
         x = self.conv_in(noisy_input)
 
         if self.unet:
@@ -196,13 +192,12 @@ class CondModel(nn.Module):
             # [64, 8, 8]
             x = self.down_half(skip_half)
 
-        # BOTTLENECK : 3 blocs résiduels à la résolution la plus faible (8x8)
-        # Sans U-Net : ces blocs travaillent directement à 32x32
+        # BOTTLENECK
         for block in self.blocks:
             x = block(x, cond)
 
         if self.unet:
-            # DÉCODEUR : remonte à 16x16
+            # DÉCODEUR : remonte res
             x = F.interpolate(x, size=skip_half.shape[-2:], mode="nearest")
 
             # Concatène avec le skip de l'encodeur, puis fusionne les canaux

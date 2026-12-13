@@ -92,7 +92,7 @@ Une seule seed d’entraînement est disponible pour chaque configuration. Les d
 
 ## Utilisation
 
-Depuis `Deep_learning_project_final`, avec Python >= 3.10 et un environnement contenant les dépendances : `python -m pip install -r requirements.txt`.
+Depuis `Deep_learning_project`, avec Python >= 3.10 et un environnement contenant les dépendances : `python -m pip install -r requirements.txt`.
 Le premier chargement télécharge FashionMNIST ; `--fid` peut télécharger les poids Inception. `--device auto` choisit CUDA si disponible, sinon CPU. Choisir des dossiers de sortie vides pour préserver les expériences existantes.
 
 ```powershell

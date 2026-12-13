@@ -1,5 +1,4 @@
 """Entraîne le modèle EDM sur FashionMNIST"""
-# sauvegarde des épochs séparées
 
 import argparse
 import csv
@@ -15,10 +14,7 @@ from loss import edm_loss
 from model import Model, ResidualBlock
 from model_cond import CondModel, CondResidualBlock
 
-# MAJ des poids sur données train
-# 1 epoch = 50000 imgs train (1563 batches)
-# model : img bruit -> predict -> contrib à reconstruct ; loader : à chaque tour un batch + étiquettes (ignorées);
-# optimizer Adam (model.parameters) : taux d'apprentissage de 0.001 (grad du lot + moyennes pour ajust param)
+# Une époque d’apprentissage sur les lots d’entraînement.
 def train_epoch(model, loader, optimizer, sigma_data, device):
     model.train()
     total_loss = 0.0
@@ -26,32 +22,33 @@ def train_epoch(model, loader, optimizer, sigma_data, device):
 
     for images, _ in loader:
         images = images.to(device)
-        # efface grad du batch d'avant :
+        # Remettre à zéro les gradients du lot précédent.
         optimizer.zero_grad()
-        # fabrique imgs bruitées, appelle réseau, calcule cibles EDM, mesure MSE :
+        # Forward : bruitage, prédiction du réseau et MSE sur la cible EDM.
         loss = edm_loss(model, images, sigma_data)
-        # ici juste val de la perte : (loss reste le tenseur)
+        # Lire la valeur de la loss sans détacher le calcul utilisé par backward.
         loss_value = loss.item()
         if not math.isfinite(loss_value):
             raise RuntimeError("La loss d'entraînement n'est pas finie.")
-        # calcule grad pour chaque param :
+        # Backward : calculer les gradients de la loss.
         loss.backward()
-        # MAJ avec chaque grad de loss.backward :
+        # Adam met à jour les paramètres à partir des gradients.
         optimizer.step()
 
-        # pondère le lot par sa taille (compris le dernier lot)
+        # Pondérer par la taille du lot pour obtenir la moyenne par image.
         total_loss += loss_value * images.shape[0]
         total_images += images.shape[0]
 
     return total_loss / total_images
 
-# vérif après chaque époch sur 10000imgs (mm calcul par img)
+# no_grad évite de construire le graphe de gradients pendant la validation.
 @torch.no_grad()
 def validate(model, loader, sigma_data, device, seed=1234):
-    # fixer le bruit de valid pour les courbes compatibles
+    # eval utilise les statistiques de BatchNorm apprises, sans les mettre à jour.
     model.eval()
     cuda_devices = [device.index if device.index is not None else torch.cuda.current_device()] \
         if device.type == "cuda" else []
+    # Réutiliser les mêmes tirages pour comparer les époques, sans perturber le RNG d’entraînement.
     with torch.random.fork_rng(devices=cuda_devices):
         torch.manual_seed(seed)
         if device.type == "cuda":
@@ -119,6 +116,7 @@ def main():
     device = torch.device("cuda" if args.device == "auto" and torch.cuda.is_available()
                           else "cpu" if args.device == "auto" else args.device)
     print(f"Appareil utilisé : {device}")
+    # Données : split fixe et estimation de sigma_data sur les images d’entraînement.
     loaders, info = load_dataset_and_make_dataloaders(
         dataset_name="FashionMNIST",
         root_dir=args.data_dir,
@@ -128,6 +126,7 @@ def main():
         shuffle_seed=args.seed,
     )
     sigma_data = float(info.sigma_data)
+    # Modèle : baseline, CNN conditionné ou U-Net.
     model_config = {
         "image_channels": info.image_channels,
         "nb_channels": args.nb_channels,
@@ -141,6 +140,7 @@ def main():
         # Le sampler reconstruit le U-Net à partir de la configuration du checkpoint.
         model_config["unet"] = True
     model = model_cls(**model_config).to(device)
+    # Initialisation optionnelle des convolutions de sortie à zéro.
     if args.zero_init:
         # L'initialisation à zéro s'applique aussi aux blocs du U-Net hors du goulot.
         blocks = (
@@ -151,6 +151,7 @@ def main():
         for layer in [model.conv_out, *(block.conv2 for block in blocks)]:
             torch.nn.init.zeros_(layer.weight)
             torch.nn.init.zeros_(layer.bias)
+    # Optimiseur et bruit d’entraînement, indépendants de la taille du réseau.
     optimizer = torch.optim.Adam(model.parameters(), lr=args.learning_rate)
     # Même suite de bruits d'entraînement indépendamment du nombre de paramètres.
     torch.manual_seed(args.seed + 1000)
@@ -158,6 +159,7 @@ def main():
     if device.type == "cuda":
         torch.cuda.manual_seed_all(args.seed + 1000)
 
+    # Sauvegarder les hyperparamètres utilisés par cette expérience.
     config = {
         "architecture": args.architecture,
         "variant": variant,
@@ -187,6 +189,7 @@ def main():
     with (output_dir / "loss.csv").open("w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         writer.writerow(["epoch", "train_loss", "valid_loss", "epoch_seconds"])
+        # Entraînement et validation à chaque époque.
         for epoch in range(1, args.epochs + 1):
             epoch_start = time.perf_counter()
             tr = train_epoch(model, loaders.train, optimizer, sigma_data, device)
@@ -195,6 +198,7 @@ def main():
                 raise RuntimeError("La loss de validation n'est pas finie.")
             writer.writerow([epoch, tr, va, time.perf_counter() - epoch_start])
             f.flush()
+            # Conserver chaque époque et sélectionner best.pt sur la loss de validation.
             checkpoint = {
                 "architecture": args.architecture,
                 "model_state_dict": model.state_dict(),

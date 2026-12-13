@@ -1,0 +1,10 @@
+{
+  "checkpoint": "/content/drive/MyDrive/EDM_CNN_final_v1/training/cnn_B27_seed42/best.pt",
+  "device": "cuda",
+  "seed": 2026,
+  "steps": 25,
+  "n_images": 16,
+  "rho": 7.0,
+  "sigma_min": 0.002,
+  "sigma_max": 80.0
+}

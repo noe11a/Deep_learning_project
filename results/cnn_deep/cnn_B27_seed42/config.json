@@ -1,0 +1,27 @@
+{
+  "architecture": "conditioned",
+  "variant": "cnn_B27_affine",
+  "model_config": {
+    "image_channels": 1,
+    "nb_channels": 32,
+    "num_blocks": 27,
+    "cond_channels": 32,
+    "conditioning": "affine"
+  },
+  "sigma_data": 0.6646468998395588,
+  "image_size": 32,
+  "num_parameters": 614049,
+  "epochs": 50,
+  "seed": 42,
+  "split_seed": 42,
+  "batch_size": 32,
+  "learning_rate": 0.001,
+  "zero_init": false,
+  "validation_seed": 1234,
+  "optimizer": "Adam",
+  "torch_version": "2.14.1+cu130",
+  "device": "cuda",
+  "gpu": "Tesla T4",
+  "source_commit": "0d3b1faf9ce0bf788da67df6839f73c603cd959e",
+  "training_code_sha256": "5a4b9103fe212f781693e1b89cc44ac7910beac415a8bcfd63d9fc522c1d9a36"
+}

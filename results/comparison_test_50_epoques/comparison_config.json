@@ -1,0 +1,13 @@
+{
+  "runs": [
+    "C:\\Users\\lucie\\Documents\\Informatique\\Master\\Ann\u00e9e 2\\Deep Learning\\Project 1\\Deep_learning_project_final\\results\\50_epoques\\affine",
+    "C:\\Users\\lucie\\Documents\\Informatique\\Master\\Ann\u00e9e 2\\Deep Learning\\Project 1\\Deep_learning_project_final\\results\\cnn_deep\\cnn_B27_seed42",
+    "C:\\Users\\lucie\\Documents\\Informatique\\Master\\Ann\u00e9e 2\\Deep Learning\\Project 1\\Deep_learning_project_final\\results\\unet_50_epoques\\unet_affine"
+  ],
+  "checkpoint": "best.pt",
+  "steps": 50,
+  "seed": 42,
+  "n_images": 16,
+  "device": "cpu",
+  "evaluation_name": "evaluation_test_n10000_steps50"
+}

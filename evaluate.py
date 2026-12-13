@@ -1,9 +1,4 @@
-''' Calcul de :
-MSE EDM : apprentissage de la fonction cible (F_theta(c_in x, c_noise) VS F_target (plus faible = mieux))
-MSE et PSNR : qualité du débruitage : (D_theta(y +sigma_eps; sigma) VS y) à pqartir d'une vraie img bruitée, le modèle trouve correct l'image d'origine (PSNR élevé)
-FID : qualité de génération : les imgs entièrement générées par le modèle ressemblent aux véritables img du dataset (p_generated VS p_data)
-'''
-# Outils de mesure et fonctions partagées avec entraînement/génération.
+"""Mesure la MSE sur la cible EDM, la reconstruction (MSE/PSNR) et le FID de génération."""
 import argparse
 import json
 import math
@@ -46,7 +41,7 @@ def denoising_metrics(model, loader, sigma_data, device, sigmas, seed, detail_pa
             pixels += images.numel()
         # Moyenne sur tous les pixels de toutes les images, et non sur les lots.
         mse = squared_error / pixels
-        # PSNR global, plage = 2 (pixels dans [-1,1]), sans clipping.
+        # PSNR global sans clipping : le facteur 4 est la plage d’intensité au carré, 2².
         results.append({"sigma": sigma, "mse": mse,
                         "psnr_db": 10 * math.log10(4 / max(mse, 1e-30))})
         details[f"mse_{sigma}"] = np.concatenate(per_image)
@@ -63,7 +58,7 @@ def fid_input(images):
 
 
 def main():
-    # 1. Lire les options : checkpoint, taille d'évaluation et paramètres Euler.
+    # Lire les options : checkpoint, taille d'évaluation et paramètres Euler.
     # --sigmas concerne la reconstruction ; --sigma-min/max le sampling FID.
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", type=Path, required=True,
@@ -83,7 +78,7 @@ def main():
     parser.add_argument("--split", choices=["validation", "test"], default="validation")
     args = parser.parse_args()
 
-    # 2. Valider les paramètres, choisir CPU/GPU et éviter tout écrasement.
+    # Valider les paramètres, choisir CPU/GPU et éviter tout écrasement.
     if not 2 <= args.n_images <= 10000 or args.batch_size < 1:
         parser.error("2 <= n-images <= 10000 et batch-size >= 1 requis.")
     if any(not math.isfinite(s) or s <= 0 for s in args.sigmas):
@@ -99,7 +94,7 @@ def main():
     output = args.output_dir or args.checkpoint.parent / "evaluation"
     if output.exists() and any(output.iterdir()):
         parser.error(f"{output} non vide : utilisez un autre --output-dir.")
-    # 3. Charger Inception uniquement si le FID est demandé.
+    # Charger Inception uniquement si le FID est demandé.
     # Poids téléchargés une seule fois puis conservés dans data/torch_hub.
     # Sans --fid, seules les métriques de débruitage sont calculées.
     fid = None
@@ -110,7 +105,7 @@ def main():
             fid = FrechetInceptionDistance(feature=2048, normalize=False).to(device).set_dtype(torch.float64)
         except ImportError as error:
             parser.error(f"Installer torchmetrics et torch-fidelity pour --fid : {error}")
-    # 4. Recharger le réseau et retrouver le split de validation de l'expérience.
+    # Recharger le réseau et retrouver le split de l’expérience.
     # Prendre les mêmes premières images du split pour tous les modèles.
     checkpoint = torch.load(args.checkpoint, map_location="cpu", weights_only=True)
     split_seed = checkpoint.get("config", {}).get("split_seed", 42)
@@ -121,7 +116,7 @@ def main():
         valid = FashionMNIST(args.data_dir, train=False, download=True, transform=valid.dataset.transform)
     loader = DataLoader(Subset(valid, range(args.n_images)), batch_size=args.batch_size, shuffle=False)
     start = time.perf_counter()
-    # 5. Décrire le protocole pour pouvoir vérifier/reproduire la comparaison.
+    # Décrire le protocole pour pouvoir vérifier/reproduire la comparaison.
     architecture = checkpoint.get("architecture", "baseline")
     model_config = checkpoint["model_config"]
     metrics = {"checkpoint": str(args.checkpoint.resolve()), "epoch": checkpoint.get("epoch"),
@@ -136,14 +131,12 @@ def main():
                    "fid_features": 2048 if args.fid else None,
                    "fid_preprocessing": "padded32_uint8_rgb" if args.fid else None},
                "device": str(device), "torch_version": str(torch.__version__)}
-    # 6. Calculer les erreurs de débruitage, sur des images réelles bruitées.
-    # MSE plus basse = mieux ; PSNR plus haut = mieux.
-    # pour le MSE EDM : validate dans train.py
+    # Calculer les erreurs de débruitage, sur des images réelles bruitées.
     metrics["edm_mse"] = validate(model, loader, sigma_data, device, seed=args.seed)
     output.mkdir(parents=True, exist_ok=True)
     metrics["denoising"] = denoising_metrics(model, loader, sigma_data, device, args.sigmas, args.seed, output / "per_image.npz")
     metrics["fid"] = None
-    # 7. FID optionnel : comparer les distributions réelles et générées.
+    # FID optionnel : comparer les distributions réelles et générées.
     # Il ne compare pas chaque image générée à une image réelle correspondante.
     if fid is not None:
         if channels != 1:
@@ -164,8 +157,7 @@ def main():
         # Calculer une seule distance à partir de l'ensemble des deux échantillons.
         metrics["fid"] = float(fid.compute())
 
-    # 8. Enregistrer toutes les mesures et le protocole dans un seul JSON.
-    # fid reste null si --fid n'a pas été demandé.
+    # Enregistrer toutes les mesures et le protocole dans un seul JSON.
     metrics["evaluation_seconds"] = time.perf_counter() - start
     output.mkdir(parents=True, exist_ok=True)
     (output / "metrics.json").write_text(json.dumps(metrics, indent=2, allow_nan=False), encoding="utf-8")

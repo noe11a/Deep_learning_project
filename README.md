@@ -1,298 +1,110 @@
-# Génération FashionMNIST par diffusion avec CNN et U-Net
+# Génération de vêtements par diffusion EDM
 
-Le projet entraîne un débruiteur EDM puis génère des images par Euler.
-Les variantes conditionnées injectent le **niveau de bruit** dans les blocs du réseau.
-Les notebooks restent des références : aucun script ne dépend d'eux.
+Ce projet étudie la génération d’images FashionMNIST avec un modèle de diffusion inspiré de Karras et al., *Elucidating the Design Space of Diffusion-Based Generative Models* (EDM, 2022). Nous comparons le conditionnement sur le niveau de bruit, une architecture U-Net et un CNN résiduel plus profond.
 
-## Installation et dossier de travail
+## Méthode
 
-Ouvrir un terminal **dans Deep_learning_project**, le dossier contenant train.py.
-Python >= 3.10. Dans PowerShell, avec le venv existant :
+Les images sont complétées de 28 × 28 à 32 × 32 pixels et normalisées dans [-1, 1]. Le jeu d’apprentissage est partagé en 50 000 images d’entraînement et 10 000 de validation ; le test officiel contient 10 000 autres images.
 
-```powershell
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-```
+À l’entraînement, on tire un niveau de bruit log-normal et on forme `x = y + sigma * epsilon`. Le réseau `F_theta` apprend par MSE la cible `(y - c_skip * x) / c_out`, à partir de `c_in * x` et de l’embedding de `log(sigma)/4`. Le débruiteur complet est `D_theta(x, sigma) = c_skip * x + c_out * F_theta(...)`. La génération part d’un bruit gaussien et applique Euler sur une suite de niveaux de bruit décroissants, jusqu’à zéro. Les équations et les consignes initiales sont dans [instructions.ipynb](instructions.ipynb).
 
-Si l'activation est bloquée, remplacer `python` dans les commandes par
-`.\.venv\Scripts\python.exe`. Sur Colab, installer les dépendances puis utiliser
-les mêmes commandes précédées de `!` dans une cellule, depuis le dossier du projet.
-`--device auto` choisit CUDA si disponible, sinon CPU. `--device cuda` échoue
-explicitement si CUDA est indisponible. Le venv local vérifié est CPU uniquement.
-Le premier chargement télécharge FashionMNIST dans `data/` si nécessaire.
+## Démarche et observations
 
-## 1. Entraîner les trois références
+1. **Baseline et pipeline.** Le CNN fourni comporte trois blocs résiduels. Son embedding du bruit n’est pas utilisé dans les blocs. Nous avons construit l’entraînement EDM, la sélection sur validation, la génération et l’évaluation.
+2. **Conditionnements additif et affine.** L’additif ajoute un décalage dépendant du bruit après BatchNorm ; l’affine prédit une échelle et un décalage. À 20 époques, leurs FID sont respectivement 120,18 et 110,12, contre 133,79 pour la baseline, avec le même protocole de validation.
+3. **Choix de l’affine.** Le résultat à 20 époques et la meilleure MSE EDM motivent ce choix pour la suite. Ce n’est pas une supériorité systématique : à 50 époques, l’additif a un FID légèrement inférieur (107,82 contre 108,70).
+4. **U-Net.** Deux descentes de résolution et les connexions entre encodeur et décodeur combinent les caractéristiques à plusieurs échelles. À cinq époques, son FID de validation passe à 69,23 contre 124,96 pour le CNN affine. Il contient toutefois presque neuf fois plus de paramètres.
+5. **CNN profond.** Nous passons de 3 à 27 blocs affines, à largeur constante, pour approcher le nombre de paramètres du U-Net. Sur test à 50 époques, le CNN profond obtient un FID de 30,68 et le U-Net 26,72. La profondeur améliore nettement le petit CNN, mais ne rejoint pas le U-Net sur cette mesure.
+6. **Nombre de pas d’Euler.** Un même CNN affine à 64 canaux est évalué de 10 à 120 pas, sans réentraînement. Le FID diminue avec le nombre de pas, avec des gains de plus en plus faibles et un temps de génération croissant.
 
-Les trois références CNN ont été entraînées avec les mêmes hyperparamètres.
-Les comparaisons à [20 époques](results/20_epoques/comparison/summary.csv) et à
-[50 époques](results/50_epoques/comparison/summary.csv) sont déjà disponibles.
-Les commandes ci-dessous reproduisent les essais à cinq époques. Pour les relancer,
-choisir des dossiers de sortie vides.
+## Résultats
 
-```powershell
-python train.py --architecture baseline --epochs 5 --batch-size 32 --learning-rate 0.001 --seed 42 --output-dir results/reference/baseline
-python train.py --architecture conditioned --conditioning additive --epochs 5 --batch-size 32 --learning-rate 0.001 --seed 42 --output-dir results/reference/additive
-python train.py --architecture conditioned --conditioning affine --epochs 5 --batch-size 32 --learning-rate 0.001 --seed 42 --output-dir results/reference/affine
-```
+### Validation : 1 000 images réelles et 1 000 générées
 
-Architecture commune par défaut : `--nb-channels 32 --num-blocks 3 --cond-channels 32`.
-Les trois dossiers sont indépendants. Les commandes refusent d'écraser un dossier
-non vide. Sans `--output-dir`, le nom contient la variante, la seed et les epochs ;
-pour changer un autre paramètre, donner explicitement un nouveau dossier.
+Les tableaux historiques utilisent 50 pas d’Euler, `rho=7`, sigma de 80 à 0,002, un batch d’évaluation de 64 et la seed 1234. Le split utilise la seed 42. Le FID utilise Inception 2048, avec images paddées, conversion uint8 et gris répété en RGB. Les anciens JSON ne nomment pas le split ; il s’agit de la validation utilisée par le script historique. Les groupes à 5, 20 et 50 époques ont des budgets d’entraînement distincts.
 
-Dans chaque expérience :
-
-| Fichier | Contenu |
-| --- | --- |
-| `config.json` | Architecture, conditionnement, paramètres, seeds, sigma_data, appareil |
-| `loss.csv` | MSE EDM train/validation et durée par epoch |
-| `metrics.json` | Meilleure epoch, pertes finales, temps total, nombre de paramètres |
-| `epoch_001.pt`, etc. | Poids et configuration à chaque epoch |
-| `last.pt` | Dernière epoch |
-| `best.pt` | Epoch avec la plus petite perte de validation |
-| `<variante>.pt` | Copie de `best.pt` propre à cette expérience |
-
-Ces checkpoints servent à générer et évaluer ; ils ne contiennent pas l'état
-Adam pour reprendre exactement un entraînement interrompu.
-**L'ancien `results/baseline.pt` est conservé**, sans modification. Son split
-historique n'est pas enregistré : ne pas l'utiliser comme référence quantitative
-contrôlée face aux nouveaux entraînements. Il reste utilisable avec sample.py.
-
-### Entraîner un U-Net
-
-`--unet` active l'encodeur-décodeur multirésolution (32 × 32 → 16 × 16 → 8 × 8, puis retour
-à 32 × 32) avec des connexions entre encodeur et décodeur. `--num-blocks` fixe le
-nombre de blocs résiduels au goulot du U-Net. Les variantes sont les suivantes.
-
-| Options | Variante |
-| --- | --- |
-| `--architecture baseline --unet` | U-Net sans injection du niveau de bruit dans les blocs |
-| `--architecture conditioned --conditioning affine --unet` | U-Net avec échelle et décalage conditionnés sur le bruit |
-| `--architecture conditioned --conditioning additive --unet` | U-Net avec décalage conditionné sur le bruit |
-
-Pour compléter la comparaison à cinq époques, seul le premier entraînement est
-à lancer. La seconde commande reproduit le U-Net affine déjà évalué.
-
-```powershell
-python train.py --architecture baseline --unet --epochs 5 --nb-channels 32 --num-blocks 3 --batch-size 32 --learning-rate 0.001 --seed 42 --split-seed 42 --output-dir results/unet_baseline_5_epoques
-python train.py --architecture conditioned --conditioning affine --unet --epochs 5 --nb-channels 32 --num-blocks 3 --cond-channels 32 --batch-size 32 --learning-rate 0.001 --seed 42 --split-seed 42 --output-dir results/unet_affine_5_epoques_reproduction
-```
-
-`sample.py` et `evaluate.py` reconstruisent le modèle depuis la configuration
-de `best.pt`. Le flag `--unet` s'utilise dans `train.py`.
-
-## 2. Générer et observer
-
-```powershell
-python sample.py --checkpoint results/reference/baseline/best.pt --steps 50 --n-images 16 --seed 42
-python sample.py --checkpoint results/reference/additive/best.pt --steps 50 --n-images 16 --seed 42
-python sample.py --checkpoint results/reference/affine/best.pt --steps 50 --n-images 16 --seed 42
-python sample.py --checkpoint results/unet_baseline_5_epoques/best.pt --steps 50 --n-images 16 --seed 42
-```
-
-Résultats dans chaque dossier `samples/best_steps50_seed42/` :
-`generated_images.png`, `denoising_steps.png`, `sampling_config.json`.
-Pour comparer visuellement les modèles, conserver la même graine, le même nombre
-d'images, les mêmes paramètres d'Euler et le même appareil. Le clipping [-1,1] concerne l'affichage.
-
-Ancien modèle, immédiatement, sans nouvel entraînement :
-
-```powershell
-python sample.py --checkpoint results/baseline.pt --n-images 16 --steps 50 --seed 42
-```
-
-## 3. Évaluer les images et le débruitage
-
-`instructions.ipynb` demande explicitement le **FID**. L'évaluation utilise
-Inception 2048 de torchmetrics/torch-fidelity. Première exécution : téléchargement
-des poids Inception (internet requis). Gris répété en RGB, conversion uint8,
-padding 32x32 conservé ; redimensionnement Inception géré par la bibliothèque.
-Documentation : https://lightning.ai/docs/torchmetrics/stable/image/frechet_inception_distance.html
-
-```powershell
-python evaluate.py --checkpoint results/reference/baseline/best.pt --n-images 1000 --batch-size 64 --steps 50 --seed 1234 --fid
-python evaluate.py --checkpoint results/reference/additive/best.pt --n-images 1000 --batch-size 64 --steps 50 --seed 1234 --fid
-python evaluate.py --checkpoint results/reference/affine/best.pt --n-images 1000 --batch-size 64 --steps 50 --seed 1234 --fid
-python evaluate.py --checkpoint results/unet_baseline_5_epoques/best.pt --n-images 1000 --batch-size 64 --steps 50 --seed 1234 --fid --device cpu
-```
-
-Chaque expérience reçoit `evaluation/metrics.json` :
-
-| Mesure | Interprétation |
-| --- | --- |
-| `edm_mse` | Erreur sur la cible normalisée EDM ; plus bas = mieux |
-| `denoising[].mse` | Erreur du débruiteur complet à sigma fixé ; plus bas = mieux |
-| `denoising[].psnr_db` | PSNR global sur [-1,1], sans clipping ; plus haut = mieux |
-| `fid` | Distance entre distributions d'images réelles/générées ; plus bas = mieux |
-
-Les sigmas évalués sont 0.05, 0.2, 0.5, 1 et 5 (modifiables via `--sigmas`).
-MSE/PSNR évaluent la reconstruction d'images bruitées, pas à eux seuls la qualité
-de génération. Le FID complète ces mesures et l'inspection visuelle ; Inception
-est moins adapté aux petits vêtements gris qu'aux photographies naturelles.
-Comparer uniquement des FID obtenus avec le même protocole.
-
-Le tableau du rapport peut reprendre le protocole existant avec 1 000 images
-de validation, 1 000 images générées, 50 pas d'Euler et `rho=7`. Indiquer ce
-budget et la graine d'évaluation dans le rapport. Pour confirmer un résultat si
-le temps le permet, réserver une évaluation avec davantage d'images aux
-finalistes, avec le même protocole pour chacun. Conserver cette série dans des
-dossiers d'évaluation distincts.
-
-Sans `--fid`, le script vérifie rapidement le débruitage et enregistre
-`fid: null`. Les mesures utilisent le split de validation qui sert aussi à
-sélectionner `best.pt`.
-
-## 4. Comparer en une commande
-
-```powershell
-python compare.py results/reference/baseline results/reference/additive results/reference/affine --output-dir results/reference/comparison
-```
-
-Dans `results/reference/comparison/` :
-
-- `losses.png` : deux panneaux séparés train / validation, une couleur par expérience.
-- `summary.csv` : pertes, temps, paramètres, FID, MSE et PSNR par sigma si évalués.
-- `samples.png` : les trois générations alignées, avec le même bruit initial.
-- `comparison_config.json` : paramètres de la comparaison visuelle.
-
-La grille utilise best.pt, 8 images, 50 pas et seed 42 par défaut. La métrique FID
-a ses propres paramètres enregistrés dans evaluation/metrics.json. Les protocoles
-d'évaluation incompatibles sont refusés ; les différences d'entraînement sont signalées.
-Sans evaluate.py, la comparaison fonctionne avec les pertes et les images ; les
-colonnes d'évaluation absentes restent vides. Pour `evaluation_final`, ajouter
-`--evaluation-name evaluation_final`. Pour tracer les pertes, `--losses-only` lit
-les fichiers `loss.csv` et produit `losses.png` dans le dossier de sortie.
-
-```powershell
-python compare.py results/reference/baseline results/reference/additive results/reference/affine --losses-only --output-dir results/reference/courbes
-```
-
-### Résultat du U-Net affine à cinq époques
-
-| Modèle | Paramètres | Meilleure perte de validation | FID ↓ |
-| --- | ---: | ---: | ---: |
-| CNN affine | 68 769 | 0,17791 | 124,96 |
-| U-Net affine | 614 465 | 0,16095 | 69,23 |
-
-Les deux expériences utilisent FashionMNIST, 32 canaux de départ, Adam à
-`0.001`, un batch de 32 et la graine 42. Avec le même protocole FID, le U-Net
-affine gagne 55,73 points (44,6 %). Il a aussi environ neuf fois plus de
-paramètres. Les deux modèles ont été entraînés sur CPU, avec des versions de
-PyTorch différentes. [Tableau complet](results/unet_5_epoques/comparison/summary.csv) ·
-[Images alignées sur le même bruit](results/unet_5_epoques/comparison/samples.png) ·
-[Courbes de perte](results/unet_5_epoques/comparison/losses.png) ·
-[Protocole FID](results/unet_5_epoques/unet_affine/evaluation/metrics.json)
-
-Après avoir évalué le U-Net sans conditionnement, le comparer aux deux
-checkpoints déjà évalués. Leurs métriques seront reprises par `compare.py`.
-
-```powershell
-python compare.py results/unet_5_epoques/affine results/unet_5_epoques/unet_affine results/unet_baseline_5_epoques --output-dir results/unet_comparaison_conditionnement --device cpu
-```
-
-## 5. Faire évoluer les paramètres
-
-Conserver `results/reference/` et créer un dossier par variante expérimentale.
-Changer UN paramètre à la fois ; conserver split, seed, batch-size et budget
-d'entraînement pour isoler son effet. Exemples :
-
-```powershell
-python train.py --architecture conditioned --conditioning affine --epochs 5 --learning-rate 0.0003 --output-dir results/lr_0003/affine
-python train.py --architecture conditioned --conditioning affine --epochs 5 --zero-init --output-dir results/zero_init/affine
-```
-
-`--zero-init` est l'évolution d'initialisation suggérée par les consignes : conv2
-et conv_out à zéro. Autres paramètres exposés : largeur, blocs, dimension de
-conditionnement. Réévaluer chaque best.pt puis comparer ses dossiers à la référence.
-Pour un changement de sampling seulement, réutiliser les mêmes poids :
-
-```powershell
-python sample.py --checkpoint results/reference/affine/best.pt --steps 100 --seed 42 --n-images 16
-python evaluate.py --checkpoint results/reference/affine/best.pt --steps 100 --seed 1234 --n-images 1000 --fid --output-dir results/reference/affine/evaluation_steps100
-```
-
-Pour comparer les FID de 50 et 100 pas, lire les deux metrics.json ; les comparaisons
-entre architectures doivent conserver le même nombre de pas. Le split est fixé
-séparément via `--split-seed 42`, même quand `--seed` change. Ordre des lots et bruit
-sont reproductibles pour une même configuration et un même environnement ; pas de
-garantie d'identité numérique CPU/GPU ou entre versions de PyTorch.
-
-## Fichiers et vérifications
-
-- `model.py` : baseline sans injection de c_noise (volontaire).
-- `model_cond.py` : conditionnement additif ou affine et encodeur-décodeur U-Net partagé avec la variante sans conditionnement.
-- `edm.py`, `loss.py`, `data.py` : coefficients, objectif, données partagés.
-- `train.py`, `sample.py` : entraînement et génération.
-- `evaluate.py`, `compare.py` : les deux nouveaux points d'entrée.
-- `tests/` : vérifications sur données artificielles.
-
-Les poids Inception sont mis en cache dans `data/torch_hub/`.
-Les essais techniques locaux sont dans `results/verification_three_models/`
-(petits lots, sans valeur pour comparer la qualité) ; la génération de l'ancien
-checkpoint à 50 pas est dans `results/verification_existing_baseline/`.
-
-À faire selon le temps disponible
-
-- En priorité, entraîner le U-Net sans conditionnement et additif à 5 époques avec 32 canaux et un learning rate de `0.001`.
-(tester aussi 20 epoques si possible)
-  - Calculer le FID et générer la grille avec le même protocole que le U-Net affine, déjà évalué à 5 époques (FID 69,23).
-
-
-
-
-
-- Si on a le temps pour une évaluation supplémentaire, tester 25, 50 et 100 pas d'Euler sur le même checkpoint, sans réentraîner.
-
-
-- Améliorations si on a le temps: Choisir un seul essai à la fois.
-  - Tester 64 canaux avec un learning rate de `0.001`, ou tester `0.0003` si l'entraînement est irrégulier.
-  - Tester `--zero-init` pour initialiser `conv2` dans les blocs et `conv_out` à zéro.
-  - Comparer deux et trois descentes du U-Net à 5 époques 
-
-## U-Net affine à 50 époques
-
-Le U-Net affine utilise 32 canaux, deux descentes de résolution et trois blocs
-résiduels au goulot. Il a été entraîné 50 époques sur Tesla T4 avec Adam, un taux
-d’apprentissage de 0,001, un batch de 32 et les graines d’entraînement et de
-split 42. Le meilleur checkpoint en validation est celui de l’époque 38.
-
-| Modèle | Paramètres | FID ↓ | MSE EDM ↓ | PSNR à σ = 1 ↑ | Temps d’entraînement |
+| Modèle | Blocs résiduels | Paramètres | Époques | FID ↓ | MSE EDM ↓ |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| CNN profond affine de Lucie | 614 049 | 30,68 | 0,14528 | 20,92 dB | 1 h 50 min |
-| U-Net affine | 614 465 | 26,72 | 0,15050 | 20,84 dB | 36 min |
+| CNN baseline | 3 | 56 481 | 20 | 133,79 | 0,19409 |
+| CNN additif | 3 | 62 817 | 20 | 120,18 | 0,17332 |
+| CNN affine | 3 | 68 769 | 20 | 110,12 | 0,17112 |
+| CNN baseline | 3 | 56 481 | 50 | 133,77 | 0,18844 |
+| CNN additif | 3 | 62 817 | 50 | 107,82 | 0,17154 |
+| CNN affine | 3 | 68 769 | 50 | 108,70 | 0,17005 |
+| CNN affine | 3 | 68 769 | 5 | 124,96 | 0,17821 |
+| U-Net affine | 7 | 614 465 | 5 | 69,23 | 0,16113 |
 
-Les deux FID utilisent 10 000 générations à 50 pas d’Euler et les 10 000 images
-du test officiel de FashionMNIST. Sur cette graine, le U-Net obtient un FID
-inférieur de 12,9 %, et le CNN profond garde l’avantage sur la MSE EDM et le
-PSNR à σ = 1. Les pertes du U-Net présentent deux pics simultanés en
-entraînement et en validation, aux époques 21 et 40.
+Le U-Net a trois blocs au goulot et quatre dans l’encodeur/décodeur : `--num-blocks 3` donne donc sept blocs au total.
+Sources : [20 époques](results/20_epoques/comparison/summary.csv), [50 époques](results/50_epoques/comparison/summary.csv), [comparaison à 5 époques](results/unet_5_epoques/comparison/summary.csv).
 
-- [Checkpoints et pertes du U-Net](results/unet_50_epoques/unet_affine)
-- [Métriques test](results/unet_50_epoques/unet_affine/evaluation_test_n10000_steps50/metrics.json)
-- [Tableau comparatif](results/unet_50_epoques/unet_affine/evaluation_test_n10000_steps50/comparaison_cnn_unet.csv)
+![Baseline, additif et affine à 20 époques : même bruit initial](results/20_epoques/comparison/samples.png)
 
-## Expérience complémentaire : CNN profond
+### Comparaison finale à 50 époques : test officiel
 
-Le CNN affine est prolongé à 27 blocs résiduels (56 convolutions), avec 32 canaux et 50 époques. Les modèles et fonctions d’apprentissage historiques restent inchangés.
+Les trois modèles ont été entraînés pendant 50 époques. Leurs meilleurs checkpoints sont évalués sur les mêmes 10 000 images de test et 10 000 images générées, avec le même protocole : batch 64, seed 1234, Euler à 50 pas, `rho=7`, sigma de 80 à 0,002 et Inception 2048. Les empreintes SHA-256 des poids correspondent aux évaluations enregistrées. Ces FID ne se comparent pas directement aux FID de validation sur 1 000 images du tableau précédent.
 
-- [Résultats, protocole et commandes](experiments/cnn_deep/README.md)
-- [Architecture du code et synthèse](docs/Architecture_et_resultats.pdf)
-- `train_deep.py` : lanceur avec reprise pour le CNN profond.
-- `analyze_results.py` : comparaisons globales, par classe et appariées.
+| Modèle | Blocs | Paramètres | FID ↓ | MSE EDM ↓ | Temps d’entraînement |
+| --- | ---: | ---: | ---: | ---: | --- |
+| CNN affine | 3 | 68 769 | 86,14 | 0,17007 | 23,7 min, CUDA |
+| CNN profond affine | 27 | 614 049 | 30,68 | 0,14528 | 110,2 min, T4 |
+| U-Net affine | 7 | 614 465 | **26,72** | 0,15050 | 35,9 min, T4 |
 
-Les ajouts à `evaluate.py` permettent de sélectionner le test officiel et d’enregistrer les erreurs individuelles ainsi que les grilles de reconstruction. `compare.py` accepte la vérification du checkpoint par SHA-256 pour que les résultats restent vérifiables après un déplacement de dossier. Le prétraitement FID, le sampling et les anciens modèles sont conservés.
+À nombre de paramètres proche, le U-Net garde le meilleur FID. Le CNN profond réduit nettement l’écart avec le petit CNN, mais son entraînement enregistré est plus long. Ces durées proviennent d’exécutions distinctes et ne constituent pas un benchmark contrôlé. Le CNN profond a une meilleure MSE EDM et un PSNR à sigma=1 légèrement supérieur au U-Net (20,92 contre 20,84 dB). Reconstruction et génération mesurent des propriétés différentes.
 
-## Lancer tous les tests
+[Tableau complet](results/comparison_test_50_epoques/summary.csv) · [Configuration de la comparaison](results/comparison_test_50_epoques/comparison_config.json).
+Les protocoles individuels sont dans les dossiers `evaluation_test_n10000_steps50/` du [CNN affine](results/50_epoques/affine/evaluation_test_n10000_steps50/metrics.json), du [CNN profond](results/cnn_deep/cnn_B27_seed42/evaluation_test_n10000_steps50/metrics.json) et du [U-Net](results/unet_50_epoques/unet_affine/evaluation_test_n10000_steps50/metrics.json).
 
-Depuis la racine du projet, après avoir installé les dépendances :
+![Comparaison finale : CNN affine, CNN profond et U-Net, entraînés 50 époques ; même bruit initial](results/comparison_test_50_epoques/samples.png)
 
-```bash
-python3 -m unittest discover -s tests -v
+![Courbes d’apprentissage des trois modèles à 50 époques](results/comparison_test_50_epoques/losses.png)
+
+Les courbes de validation utilisent une seed de bruit de 242 pour le petit CNN et de 1234 pour les deux autres modèles. Les métriques du tableau final utilisent toutes la seed 1234. La grille ci-dessus est générée sur CPU avec la seed 42 ; les FID restent ceux des évaluations CUDA d’origine.
+
+Le U-Net à cinq époques obtient un FID test de 46,84 : ce résultat historique reste dans [son dossier d’évaluation](results/unet_5_epoques/unet_affine/evaluation_test_n10000_steps50/metrics.json) et dans [l’ancienne comparaison](results/cnn_deep/comparison/summary.csv), qui mélange des budgets de 5 et 50 époques.
+
+![Progression du débruitage du CNN profond, 50 pas d’Euler](results/cnn_deep/cnn_B27_seed42/samples/best_a397d92f1a_steps50_seed42/denoising_steps.png)
+
+### Étude d’Euler
+
+Sur le même checkpoint affine à **64 canaux**, les FID de validation à 10 / 20 / 50 / 70 / 100 / 120 pas sont 114,45 / 99,99 / 94,31 / 93,55 / 92,86 / 92,55. Sur T4, générer 1 000 images prend 1,66 s à 10 pas, 8,45 s à 50 et 20,24 s à 120, hors échauffement et calcul du FID. Cinquante pas donnent ici un compromis utile. Cette étude porte sur un autre modèle que les CNN à 32 canaux des tableaux.
+[Mesures](results/euler_evaluation/summary.csv) · [Protocole](results/euler_evaluation/protocol.json). Le checkpoint de cette étude n’est pas présent dans ce dépôt.
+
+![Exemples à 10 pas d’Euler](results/euler_evaluation/samples_010_steps.png)
+![Même bruit initial à 120 pas d’Euler](results/euler_evaluation/samples_120_steps.png)
+
+## Conclusion
+
+L’injection du bruit améliore la baseline. L’affine est un choix utile pour la suite, sans dominer l’additif sur toutes les mesures. Le U-Net apporte un gain important, associé aussi à une capacité supérieure. À nombre de paramètres proche, empiler 27 blocs améliore le CNN mais le U-Net conserve le meilleur FID à 50 époques. Augmenter les pas d’Euler améliore encore la génération, avec des rendements décroissants.
+
+Une seule seed d’entraînement est disponible pour chaque configuration. Les différences d’environnement, de budget et de sélection du meilleur checkpoint limitent les conclusions. Le FID sur de petits vêtements gris complète les images et les pertes ; il ne résume pas à lui seul leur qualité.
+
+## Utilisation
+
+Depuis `Deep_learning_project_final`, avec Python >= 3.10 et un environnement contenant les dépendances : `python -m pip install -r requirements.txt`.
+Le premier chargement télécharge FashionMNIST ; `--fid` peut télécharger les poids Inception. `--device auto` choisit CUDA si disponible, sinon CPU. Choisir des dossiers de sortie vides pour préserver les expériences existantes.
+
+```powershell
+python train.py --architecture baseline --epochs 5 --output-dir results/nouveau_baseline
+python train.py --architecture conditioned --conditioning additive --epochs 5 --output-dir results/nouveau_additif
+python train.py --architecture conditioned --conditioning affine --epochs 5 --output-dir results/nouveau_affine
+python train.py --architecture conditioned --conditioning affine --unet --epochs 5 --output-dir results/nouveau_unet
+python train.py --architecture conditioned --conditioning affine --num-blocks 27 --epochs 50 --output-dir results/nouveau_cnn_profond
+python sample.py --checkpoint results/cnn_deep/cnn_B27_seed42/best.pt --steps 50 --n-images 16 --seed 42 --output-dir results/nouvelles_images
+python evaluate.py --checkpoint results/unet_50_epoques/unet_affine/best.pt --split test --n-images 10000 --batch-size 64 --steps 50 --seed 1234 --fid --output-dir results/nouvelle_evaluation
+python compare.py results/50_epoques/affine results/cnn_deep/cnn_B27_seed42 results/unet_50_epoques/unet_affine --evaluation-name evaluation_test_n10000_steps50 --output-dir results/nouvelle_comparaison_finale
+python tests.py
 ```
 
-Sous Windows, utiliser `python` si c’est le nom de l’interpréteur du venv.
-Les tests utilisent des données artificielles et s’exécutent sur CPU, sans télécharger FashionMNIST.
+Les entraînements utilisent par défaut Adam à 0,001, des batches de 32, 32 canaux, trois blocs, un embedding de dimension 32 et les seeds train/split 42. `--zero-init` initialise `conv2` et `conv_out` à zéro. `train.py` est le point d’entrée pour les nouveaux entraînements ; il ne reprend pas l’état Adam. Le lanceur historique utilisait une seed de validation de 1234, contre `seed + 200` dans `train.py`, et fixait les options de déterminisme cuDNN. Ces commandes ne promettent pas de reproduire à l’identique les anciens runs. La configuration du CNN profond conserve le commit de base et l’empreinte des sources du lanceur Colab, disponible dans l’archive d’origine conservée séparément.
 
-- [Fonctions EDM, entraînement et sampling](tests/test_fonctions.py)
-- [Entraînement, génération et évaluation de bout en bout](tests/test_gen_train.py)
-- [Architecture du CNN profond et reprise de l’entraînement](tests/test_deep.py)
+| Fichier ou dossier | Rôle |
+| --- | --- |
+| `model.py`, `model_cond.py` | Baseline, conditionnements, CNN profond et U-Net |
+| `data.py`, `edm.py`, `loss.py` | Données, bruitage, coefficients et objectif EDM |
+| `train.py`, `sample.py` | Entraînement et génération |
+| `evaluate.py`, `compare.py` | Métriques et comparaison des expériences |
+| `compare_euler_steps.py` | Étude des pas sur un checkpoint affine à 64 canaux |
+| `tests.py` | Dimensions, loss, gradients, Adam, sauvegarde et sampling sur données artificielles |
+| [results/](results/README.md) | Tous les résultats, configurations, figures et checkpoints disponibles |
+
+La MSE EDM mesure l’erreur sur la cible du réseau. La MSE de reconstruction et le PSNR concernent `D_theta` sur de vraies images bruitées ; le PSNR utilise la plage d’intensité 2, donc `10 log10(4/MSE)`. Le FID compare les distributions réelle et générée après accumulation de tous les batches.

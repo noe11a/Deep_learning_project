@@ -1,7 +1,14 @@
-
 /data/
-/results/
+/results/*
+!/results/README.md
+!/results/reference/
+!/results/20_epoques/
+!/results/50_epoques/
+!/results/unet_5_epoques/
+!/results/unet_50_epoques/
+!/results/cnn_deep/
+!/results/euler_evaluation/
+!/results/comparison_test_50_epoques/
 __pycache__/
 *.pyc
-
 .venv/

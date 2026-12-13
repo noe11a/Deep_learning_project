@@ -1,3 +1,5 @@
+# CNN résiduel et U-Net avec conditionnement additif ou affine sur le bruit.
+
 from functools import partial
 
 import torch
@@ -102,7 +104,8 @@ class CondModel(nn.Module):
         unet: bool = False,
     ) -> None:
         super().__init__()
-        self.noise_emb = NoiseEmbedding(cond_channels) if conditioning is not None else None
+        self.noise_emb = NoiseEmbedding(
+            cond_channels) if conditioning is not None else None
         block = (
             UnconditionedResidualBlock if conditioning is None
             else partial(CondResidualBlock, cond_channels=cond_channels, conditioning=conditioning)

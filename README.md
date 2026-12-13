@@ -2,6 +2,8 @@
 
 Ce projet étudie la génération d’images FashionMNIST avec un modèle de diffusion inspiré de Karras et al., *Elucidating the Design Space of Diffusion-Based Generative Models* (EDM, 2022). Nous comparons le conditionnement sur le niveau de bruit, une architecture U-Net et un CNN résiduel plus profond.
 
+La branche **`main`** est la version de référence pour le rendu. `training-pipeline` est synchronisée avec cette version pour le travail en commun.
+
 ## Méthode
 
 Les images sont complétées de 28 × 28 à 32 × 32 pixels et normalisées dans [-1, 1]. Le jeu d’apprentissage est partagé en 50 000 images d’entraînement et 10 000 de validation ; le test officiel contient 10 000 autres images.

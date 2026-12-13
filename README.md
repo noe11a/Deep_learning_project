@@ -28,7 +28,8 @@ La génération part d’un bruit gaussien et applique la méthode d’Euler le 
 4. **U-Net.** Deux descentes de résolution et les connexions entre encodeur et décodeur combinent les caractéristiques à plusieurs échelles. À cinq époques, son FID de validation passe à 69,23 contre 124,96 pour le CNN affine. Il contient toutefois presque neuf fois plus de paramètres.
 5. **CNN profond.** Nous passons de 3 à 27 blocs affines, à largeur constante, pour approcher le nombre de paramètres du U-Net. Sur test à 50 époques, le CNN profond obtient un FID de 30,68 et le U-Net 26,72. La profondeur améliore nettement le petit CNN, mais ne rejoint pas le U-Net sur cette mesure.
 6. **Nombre de pas d’Euler.** Un même CNN affine à 64 canaux est évalué de 10 à 120 pas, sans réentraînement. Le FID diminue avec le nombre de pas, avec des gains de plus en plus faibles et un temps de génération croissant.
-
+---
+Pour générer des example avec le U-Net à partir des poids fournis, voir [Générer avec le modèle préentraîné](#générer-avec-le-modèle-préentraîné).
 ## Résultats
 
 ### Validation : 1 000 images réelles et 1 000 générées
@@ -108,7 +109,17 @@ python tests.py
 ```
 
 Les entraînements utilisent par défaut Adam à 0,001, des batches de 32, 32 canaux, trois blocs, un embedding de dimension 32 et les seeds train/split 42. `--zero-init` initialise `conv2` et `conv_out` à zéro. `train.py` est le point d’entrée pour les nouveaux entraînements ; il ne reprend pas l’état Adam. Le lanceur historique utilisait une seed de validation de 1234, contre `seed + 200` dans `train.py`, et fixait les options de déterminisme cuDNN. Ces commandes ne promettent pas de reproduire à l’identique les anciens runs. La configuration du CNN profond conserve le commit de base et l’empreinte des sources du lanceur Colab, disponible dans l’archive d’origine conservée séparément.
+---
+### Générer avec le modèle préentraîné
 
+Depuis la racine du dépôt, lancez cette commande pour générer 16 images avec le U-Net affine entraîné pendant 50 époques.
+
+```bash
+python sample.py --checkpoint results/unet_50_epoques/unet_affine/best.pt --steps 50 --n-images 16 --seed 42 --output-dir results/nouvelles_images_unet
+```
+
+Le dossier de sortie contient `generated_images.png`, la grille des images finales, et `denoising_steps.png`, qui montre leur progression pendant le débruitage.
+---
 | Fichier ou dossier | Rôle |
 | --- | --- |
 | `model.py`, `model_cond.py` | Baseline, conditionnements, CNN profond et U-Net |
